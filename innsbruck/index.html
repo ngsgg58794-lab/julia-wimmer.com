@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Innsbruck entdecken</title>
+<meta name="robots" content="noindex">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ee; --paper:#fffdf9; --ink:#1f2a2e; --muted:#6b7478; --line:#e3ddd3;
+  --water:#9cc3d9; --land:#efeadf; --valley:#e6efe2; --accent:#c2410c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+header{padding:16px 20px 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:26px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 12px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .n{opacity:.6;font-size:12px}
+main{display:grid;grid-template-columns:1fr 380px;gap:14px;padding:0 20px 20px;height:calc(100vh - 156px);min-height:520px}
+#mapwrap{position:relative;background:var(--land);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;cursor:grab}
+#mapwrap.drag{cursor:grabbing}
+#map{position:absolute;inset:0;width:100%;height:100%}
+#overlay{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:11px;color:#7d8487;white-space:nowrap;font-weight:500;letter-spacing:.02em}
+.lbl.big{font-size:12px;color:#4b5559;font-weight:600}
+.lbl.top{font-size:10.5px;color:#0c4a6e;font-weight:600;background:rgba(255,253,249,.85);padding:1px 5px;border-radius:5px}
+.lbl.mtn{font-style:italic;color:#8a7f6c}
+.mk{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;font-size:15px;cursor:pointer;pointer-events:auto;transition:transform .12s}
+.mk:hover,.mk.sel{transform:translate(-50%,-50%) scale(1.22);z-index:5}
+.mk.done{filter:grayscale(.85);opacity:.7}
+.mk.sel{box-shadow:0 0 0 4px rgba(31,42,46,.25),0 2px 6px rgba(0,0,0,.3)}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.zoom button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:600 17px Inter;cursor:pointer;color:var(--ink)}
+.legendnote{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);background:rgba(255,253,249,.85);padding:3px 8px;border-radius:6px}
+aside{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:auto;display:flex;flex-direction:column}
+.list{padding:6px 0}
+.item{display:flex;gap:10px;padding:10px 16px;cursor:pointer;border-bottom:1px solid #f1ece4;align-items:flex-start}
+.item:hover{background:#faf6ef}
+.item .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex:none}
+.item b{font-weight:600;display:block}
+.item small{color:var(--muted)}
+.item.done b{text-decoration:line-through;color:var(--muted)}
+.detail{padding:16px 18px 20px}
+.back{border:0;background:none;color:var(--muted);font:500 13px Inter;cursor:pointer;padding:0;margin-bottom:10px}
+.cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff}
+.detail h2{font-family:Fraunces,Georgia,serif;font-size:22px;margin:10px 0 4px;line-height:1.2}
+.addr{color:var(--muted);font-size:13px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:8px 0;border-top:1px solid #f1ece4;font-size:14px}
+.row span:first-child{color:var(--muted);font-size:12.5px;padding-top:1px}
+.tag{font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;margin-right:4px;white-space:nowrap}
+.t-s{background:#dcfce7;color:#166534}.t-w{background:#fef3c7;color:#92400e}.t-v{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;font:500 13px Inter;color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.done-on{background:#166534;color:#fff;border-color:#166534}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}
+.tabs button{border:0;background:none;font:600 13.5px Inter;padding:8px 12px;cursor:pointer;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.kf{display:flex;gap:6px;padding:10px 16px 2px}
+.kf button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:500 12.5px Inter;cursor:pointer;color:var(--ink)}
+.kf button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mon{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:14px 16px 4px}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 16px;border-bottom:1px solid #f1ece4;cursor:pointer}
+.ev:hover{background:#faf6ef}
+.ev .dt{text-align:center;border-radius:9px;padding:4px 0;color:#fff;line-height:1.1}
+.ev .dt b{display:block;font-size:17px}.ev .dt small{font-size:10.5px;opacity:.9}
+.ev .tt{font-weight:600}.ev .meta{font-size:12.5px;color:var(--muted)}
+.evrow{font-size:13.5px;padding:6px 0;border-top:1px solid #f1ece4}
+.hint{font-size:12px;color:var(--muted);padding:12px 16px;border-top:1px solid #f1ece4;margin-top:auto}
+@media (max-width:860px){
+  main{grid-template-columns:1fr;height:auto}
+  #mapwrap{height:58vh}
+  aside{max-height:none}
+}
+</style>
+</head>
+<body>
+<nav class="ibknav" aria-label="Innsbruck-Tools" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:8px 20px;font:500 13px/1.4 system-ui,sans-serif;background:#0E0F0C;color:#F2F3EF"><a href="../#a-07" style="color:#F2F3EF;opacity:.75;text-decoration:none">&larr; juliawimmer.de</a><span aria-hidden="true" style="opacity:.4">|</span><a href="../innsbruck/" aria-current="page">Karte & Kalender</a><a href="../innsbruck/essen/">Essen gehen</a><a href="../innsbruck/spazieren/">Spazierrunden</a></nav><style>.ibknav a{color:#F2F3EF;text-decoration:none}.ibknav a:hover{text-decoration:underline}.ibknav a[aria-current]{color:#ff5ca8;font-weight:700}</style>
+<header>
+  <h1>Innsbruck entdecken</h1>
+  <span class="sub">Dinge zum Erkunden · Stand Dez 2026 · Marker antippen für Infos</span>
+</header>
+<div class="chips" id="chips"></div>
+<main>
+  <div id="mapwrap">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="overlay"></div>
+    <div class="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zfit" aria-label="Alles zeigen" title="Alles zeigen">⤢</button></div>
+    <div class="legendnote">Schematische Karte · Positionen ca. · Route über „Route“-Button</div>
+  </div>
+  <aside id="panel"></aside>
+</main>
+
+<script>
+const CATS = {
+  pub:   {name:"Irish Pubs", color:"#15803d", icon:"🍺"},
+  drums: {name:"Schlagzeug lernen", color:"#7c3aed", icon:"🥁"},
+  kart:  {name:"Kartfahren", color:"#dc2626", icon:"🏎️"},
+  therme:{name:"Thermen", color:"#0891b2", icon:"♨️"},
+  bad:   {name:"Schwimmbad + Dampfbad", color:"#2563eb", icon:"🏊"},
+  ffb:   {name:"Frauenfußball", color:"#db2777", icon:"⚽"},
+  hockey:{name:"Eishockey", color:"#1f2a2e", icon:"🏒"},
+  rodel: {name:"Rodeln", color:"#b45309", icon:"🛷"},
+  kultur:{name:"Kultur", color:"#0f766e", icon:"🎭"},
+  musik: {name:"Live-Musik", color:"#ea580c", icon:"🎸"},
+  sport: {name:"Profisport-Events", color:"#ca8a04", icon:"🏆"},
+  bahn:  {name:"Bergbahnen", color:"#0369a1", icon:"🚡"}
+};
+// conf: s = [Sicher], w = [Wahrscheinlich], v = [Vermutung]
+const P = [
+ {id:"galway",cat:"pub",name:"The Galway Bay Irish Pub",lat:47.2689,lon:11.3992,addr:"Kaiserjägerstraße 4, 6020 Innsbruck",
+  rows:[["Öffnung","s","Mo–Do 17–1 Uhr, Fr 17–2, Sa 15:30–2, So 17–24 (Sommer abweichend)"],
+        ["Was","s","Guinness, Live-Sport (Fußball, Rugby, Snooker), Karaoke"],
+        ["Kontakt","s","+43 512 251541"],
+        ["Tipp","w","Gilt als bekanntester Irish Pub der Stadt; bei großen Spielen früh kommen"]],
+  web:"https://www.thegalwaybay.com/de/"},
+ {id:"limerick",cat:"pub",name:"Limerick Bill's Irish Pub",lat:47.2655,lon:11.3940,addr:"Maria-Theresien-Straße 9, 6020 Innsbruck",
+  rows:[["Öffnung","w","Täglich ab 16 Uhr bis spät nachts"],
+        ["Was","s","Guinness, Kilkenny, Cider, Whiskey-Auswahl"],
+        ["Event","s","Pub Quiz jeden Sonntag"],
+        ["Kontakt","s","+43 512 5820111"]],
+  web:"https://www.facebook.com/pages/Limerick-Bills-Irish-PUB/158817617488144"},
+ {id:"musikschule",cat:"drums",name:"Musikschule der Stadt Innsbruck",lat:47.2672,lon:11.3905,addr:"Innrain 5, 6020 Innsbruck",
+  rows:[["Angebot","s","Drum Set (Jazz, Rock-Pop u. a.), Percussion, Jazz-Percussion"],
+        ["Kontakt","s","+43 512 585425 0 · post.musikschule@innsbruck.gv.at"],
+        ["Hinweis","v","Städtische Musikschulen haben oft Wartelisten und priorisieren Kinder; als Erwachsene direkt nach freien Plätzen fragen"],
+        ["Plan B","v","Private Lehrer:innen über Superprof oder willhaben (Suche „Schlagzeugunterricht Innsbruck“), Probestunde vereinbaren"]],
+  web:"https://www.innsbruck.gv.at/musikschule"},
+ {id:"freebeat",cat:"drums",name:"Free Beat Company (Trommelgruppe)",lat:47.2668,lon:11.4150,approx:true,addr:"Matthias-Schmid-Straße 10, 6020 Innsbruck",
+  rows:[["Was","s","Gemeinsames Trommeln nach brasilianischem Vorbild, ohne Vorkenntnisse"],
+        ["Kosten","s","Kostenlos, für Jugendliche und Erwachsene in Innsbruck ab 10 Jahren"],
+        ["Träger","s","Musikschule der Stadt Innsbruck"],
+        ["Hinweis","w","Kein Drumset-Unterricht, aber guter Einstieg in Rhythmus und Leute kennenlernen"]],
+  web:"https://www.innsbruck.gv.at/en/freizeit/kultur/musikschule/orchester-bands-gruppen/free-beat-company"},
+ {id:"b1",cat:"kart",name:"B1 Kartbahn Innsbruck",lat:47.2705,lon:11.4405,addr:"Valiergasse 15, 6020 Innsbruck (Rossau)",
+  rows:[["Strecke","s","Indoor, 520 m, 22 Kurven auf 2 Ebenen, längste Kartbahn Österreichs"],
+        ["Öffnung","s","Di–Do 14–22, Fr–Sa 12–23, So/Feiertag 12–21, Mo Ruhetag"],
+        ["Kontakt","s","+43 664 88594099 · reservierung@kartbahn-innsbruck.at"],
+        ["Tipp","w","Am Wochenende vorher reservieren"]],
+  web:"https://www.b1.at/locations/b1-kartbahn-innsbruck"},
+ {id:"olydorf",cat:"bad",name:"Hallenbad Olympisches Dorf",lat:47.2738,lon:11.4325,addr:"Kugelfangweg 46, 6020 Innsbruck",
+  rows:[["Dampfbad","s","Ja: Dampfkammer, dazu finnische Saunen, Bio-Sauna, Infrarot, Kneipp, Sonnenterrasse"],
+        ["Bad","s","Hallenbad mit Rutschen"],
+        ["Preise","w","Hallenbad ca. 11,60 €, Sauna ca. 17 € (Stand unklar, auf ikb.at prüfen)"],
+        ["Kontakt","s","+43 512 5027061 · info@ikb.at"]],
+  web:"https://www.ikb.at/baeder"},
+ {id:"amras",cat:"bad",name:"Hallenbad Amraser Straße",lat:47.2628,lon:11.4048,addr:"Amraser Straße 3, 6020 Innsbruck",
+  rows:[["Dampfbad","s","Kristallsalz-Dampfbad, Panorama-Sauna mit Nordkettenblick, finnische + Bio-Sauna, 500 m² Dachterrasse"],
+        ["Becken","s","Schwimmbecken mit Massagedüsen: Di–Do ab 17 Uhr, Sa–So ab 15 Uhr"],
+        ["Kontakt","s","+43 676 83686 7056 · info@ikb.at"],
+        ["Tipp","w","Eher Sauna mit Becken als Sportbad: zum Bahnenschwimmen Höttinger Au"]],
+  web:"https://www.ikb.at/baeder/hallenbad-sauna-amraser-strasse"},
+ {id:"dampfbad",cat:"bad",name:"Dampfbad Salurner Straße (Jugendstil)",lat:47.2630,lon:11.3985,addr:"Salurner Straße 6, 6020 Innsbruck",
+  rows:[["Was","s","Denkmalgeschützte Jugendstil-Sauna von 1928: Dampfbad, 2 finnische Saunen, Eukalyptus-Sauna, Kneipp, Frischlufthof"],
+        ["Achtung","w","Kein Schwimmbecken, reines Sauna-/Dampfbad"],
+        ["Preis","s","Eintritt 17,90 € (Tarif 2025), Saunatuch 4,30 €"],
+        ["Öffnung","w","Di, Do 13–22 · Mi, So 11–22 · Mo/Fr/Sa sowie Damen-/Herrentage auf ikb.at prüfen (Quellen widersprechen sich)"]],
+  web:"https://www.ikb.at/baeder/dampfbad-und-sauna-salurner-strasse"},
+ {id:"hoetting",cat:"bad",name:"Hallenbad Höttinger Au",lat:47.2623,lon:11.3672,addr:"Fürstenweg 12, 6020 Innsbruck",
+  rows:[["Bad","s","Sportbad zum Bahnenschwimmen, mit Sauna und Dani's Sauna-Café"],
+        ["Preis","s","Hallenbad 9,00 € (Tarif 2025)"],
+        ["Dampfbad","v","Nicht bestätigt, vor Besuch auf ikb.at prüfen"],
+        ["Parken","s","Gratis-Parkplätze, Ausfahrtsticket beim Bademeister"]],
+  web:"https://www.ikb.at/baeder"},
+ {id:"fuegen",cat:"therme",name:"Erlebnistherme Zillertal",lat:47.3460,lon:11.8510,addr:"Badweg 1, 6263 Fügen",
+  rows:[["Anfahrt","w","Ca. 45 Min. mit dem Auto über A12/Zillertal"],
+        ["Öffnung","w","Täglich 10–22 Uhr"],
+        ["Preise","w","Tageskarte ca. 33,20 €, mit Sauna ca. 60 € (Quelle Stand unklar)"],
+        ["Was","s","Sole-, Wellen- und Erlebnisbecken, großer Saunabereich, im Sommer Freibad"]],
+  web:"https://www.erlebnistherme-zillertal.at/"},
+ {id:"aquadome",cat:"therme",name:"AQUA DOME Tirol Therme Längenfeld",lat:47.0697,lon:10.9647,addr:"Oberlängenfeld 140, 6444 Längenfeld (Ötztal)",
+  rows:[["Anfahrt","s","Ca. 70 km, gut 1 Std. Auto · Öffis: S-Bahn bis Ötztal Bahnhof, dann Bus"],
+        ["Was","s","Thermalbad mit Außenschalen und Bergblick, ganzjährig offen"],
+        ["Preis","v","3-Std.-Karte zuletzt ca. 37 €, aktuell auf aqua-dome.at prüfen"],
+        ["Tipp","v","Unter der Woche abends deutlich leerer als am Wochenende"]],
+  web:"https://www.aqua-dome.at/"},
+ {id:"wacker",cat:"ffb",name:"FC Wacker Innsbruck Frauen",lat:47.2552,lon:11.4092,addr:"Tivoli W1, Nebenplatz beim Tivoli Stadion, 6020 Innsbruck",
+  rows:[["Liga","s","2. Frauen Bundesliga (Saison 2025/26); Liga 2026/27 vor Besuch prüfen"],
+        ["Anstoß","w","Heimspiele meist Sa/So 14 Uhr"],
+        ["Achtung","w","In Innsbruck spielt kein Team in der obersten ADMIRAL Frauen Bundesliga; nächstes Bundesliga-Team ist SCR Altach (Vorarlberg)"],
+        ["Spielplan","s","soccerdonna.de oder oefb.at"]],
+  web:"https://www.oefb.at/"},
+ {id:"haie",cat:"hockey",name:"HC Innsbruck – Die Haie",lat:47.2568,lon:11.4128,addr:"Tiroler Wasserkraft Arena (TIWAG Arena), Olympiastraße 10, 6020 Innsbruck",
+  rows:[["Liga","s","win2day ICE Hockey League, Profiliga (u. a. Salzburg, KAC, Bozen)"],
+        ["Saison","w","September bis März, Heimspiele meist Fr/So abends"],
+        ["Halle","s","Ca. 3.000 Plätze, Teil der Olympiaworld"],
+        ["Tipp","w","Tickets online über hcinnsbruck.at; Derby gegen Bozen/Pustertal am stimmungsvollsten"]],
+  web:"https://www.hcinnsbruck.at/"},
+ {id:"rangger",cat:"rodel",name:"Rodelbahn Rangger Köpfl",lat:47.2440,lon:11.2490,addr:"Talstation Rangger Köpfl, 6173 Oberperfuss",
+  rows:[["Was","s","Längste und höchstgelegene Rodelbahn der Region, mit Lift"],
+        ["Nachtrodeln","w","Di und Fr bis ca. 21:15 Uhr"],
+        ["Preise","v","Zuletzt ca. 9 € Einzelfahrt, 17 € Nachtrodeln, aktuelle Tarife prüfen"],
+        ["Anfahrt","s","Bus 4165 Richtung Oberperfuss (~30 Min., mit Ausrüstung gratis) oder Auto ~20 Min. über A12, Ausfahrt Kematen"]],
+  web:"https://www.rangger-koepfl.at/"},
+ {id:"mutters",cat:"rodel",name:"Mutterer Alm",lat:47.2270,lon:11.3790,addr:"Talstation Muttereralmbahn, 6162 Mutters",
+  rows:[["Was","s","Zwei Bahnen: Sportrodelbahn und Familienrodelbahn"],
+        ["Anfahrt","s","Gratis-Skibus ab Innsbruck oder 10–15 Min. Auto"],
+        ["Tipp","w","Am nächsten an der Stadt, gut für spontane Nachmittage"]],
+  web:"https://www.innsbruck.info/sport/rodeln.html"},
+ {id:"rinn",cat:"rodel",name:"Rinner Alm",lat:47.2490,lon:11.5040,addr:"Parkplatz Oberdorf 32, 6074 Rinn",
+  rows:[["Nachtrodeln","w","Beleuchtet Di, Fr, Sa 19–23 Uhr"],
+        ["Was","s","Naturrodelbahn mit Hütte oben"],
+        ["Kontakt","s","TVB Rinn +43 5223 78173"],
+        ["Hinweis","v","Aufstieg zu Fuß, kein Lift: Stirnlampe und Spikes mitnehmen"]],
+  web:"https://www.innsbruck.info/sport/rodeln.html"},
+ {id:"kemater",cat:"rodel",name:"Kemater Alm",lat:47.2060,lon:11.2420,approx:true,addr:"Senderstal oberhalb Grinzens",
+  rows:[["Was","s","Rodel-Klassiker nahe Innsbruck"],
+        ["Hinweis","v","Zufahrt, Rodelverleih und Öffnung der Alm vorab prüfen"]],
+  web:"https://www.innsbruck.info/sport/rodeln.html"},
+ // --- Kultur ---
+ {id:"leokino",cat:"kultur",name:"Leokino + Cinematograph",lat:47.2641,lon:11.3925,addr:"Anichstraße 36, 6020 Innsbruck",
+  rows:[["Was","s","Programmkino (Arthouse), viele Filme im Original mit Untertiteln"],
+        ["Highlights","s","IFFI Filmfestival, feministische Filmreihe kinovi[sie]on, im August Open-Air-Kino im Zeughaus-Hof"],
+        ["Kontakt","s","+43 512 560470 · office@leokino.at"],
+        ["Tipp","w","Zweites Haus Cinematograph in der Museumstraße gehört dazu"]],
+  web:"http://www.leokino.at"},
+ {id:"baeckerei",cat:"kultur",name:"Die Bäckerei – Kulturbackstube",lat:47.2668,lon:11.4062,addr:"Dreiheiligenstraße 21a, 6020 Innsbruck",
+  rows:[["Was","s","Kulturzentrum in alter Industriebäckerei: Konzerte, Poetry Slams, Lesungen, Workshops, Ausstellungen, Café ohne Konsumzwang"],
+        ["Größe","s","Ca. 600 Veranstaltungen pro Jahr"],
+        ["Tipp","w","Programm online checken, vieles gegen Spende"]],
+  web:"https://www.innsbruck.info/en/destination/workation/coworking-space/detail/infrastruktur/baeckerei-impact-hub-innsbruck.html"},
+ {id:"taxis",cat:"kultur",name:"TAXISPALAIS Kunsthalle Tirol",lat:47.2646,lon:11.3946,addr:"Maria-Theresien-Straße 45, 6020 Innsbruck",
+  rows:[["Was","s","Ausstellungshaus des Landes für internationale Gegenwartskunst, mit Talks und Performances"],
+        ["Öffnung","s","Di–So 11–18, Do bis 20 Uhr, Mo zu"],
+        ["Eintritt","w","Sonntags frei (Stand älterer Quellen)"],
+        ["Neu","s","Ab Jänner 2027 neue künstlerische Leitung: Marijana Schneider"]],
+  web:"https://www.taxispalais.art"},
+ // --- Live-Musik ---
+ {id:"treibhaus",cat:"musik",name:"Treibhaus",lat:47.2693,lon:11.3978,addr:"Angerzellgasse 8, 6020 Innsbruck",
+  rows:[["Was","s","Club und Kulturzentrum, ca. 500 Plätze: Jazz, Weltmusik, Indie, Singer-Songwriter"],
+        ["Kontakt","s","+43 512 572000"],
+        ["Tipp","w","Im Sommer Konzerte im Zelt im Innenhof"]],
+  web:"https://treibhaus.at/"},
+ {id:"pmk",cat:"musik",name:"p.m.k",lat:47.2672,lon:11.4010,addr:"Viaduktbögen 19–20, 6020 Innsbruck",
+  rows:[["Was","s","Zusammenschluss von 29 Innsbrucker Kulturvereinen: Punk, Hip-Hop, Elektro, Experimentelles"],
+        ["Öffnung","s","Je nach Veranstaltung"],
+        ["Lage","s","In den Bahnbögen, 10–15 Min. zu Fuß vom Hauptbahnhof"]],
+  web:"https://pmk.or.at"},
+ {id:"weekender",cat:"musik",name:"Weekender",lat:47.2588,lon:11.3995,approx:true,addr:"Tschamlerstraße 3, 6020 Innsbruck",
+  rows:[["Was","s","Indie-, Alternative- und Rock-Konzerte, kleiner und intimer Rahmen"],
+        ["Hinweis","s","Der alte Weekender Club hat 2017 zugemacht, unter dem Namen gibt es weiter Konzerte"],
+        ["Tipp","v","Spielort vor Konzerten auf Songkick oder weekender.at prüfen"]],
+  web:"https://www.songkick.com/venues/34288-weekender"},
+];
+
+P.push(
+ {id:"bergisel",cat:"sport",name:"Bergisel Sprungschanze",lat:47.2491,lon:11.3996,addr:"Bergiselweg 3, 6020 Innsbruck",
+  rows:[["Was","s","Skisprung-Weltcup, Station der Vierschanzentournee; 2026/27 erstmals auch mit Frauen"],
+        ["Anreise","w","Straßenbahn 1 bis Bergisel, letzte Meter zu Fuß"],
+        ["Tickets","s","Nur offizielle Stellen nutzen, Veranstalter warnt vor überteuertem Zweitmarkt"]],
+  web:"https://www.vierschanzentournee.com/"},
+ {id:"eiskanal",cat:"sport",name:"Olympia Eiskanal Igls",lat:47.2240,lon:11.4170,approx:1,addr:"Olympia Eiskanal, 6080 Innsbruck-Igls",
+  rows:[["Was","s","Bob-, Skeleton- und Rodel-Weltcups; Feb 2027 Rodel-WM"],
+        ["Tickets","s","oeticket.com oder Innsbruck Ticket Service +43 512 5356"],
+        ["Vor Ort","s","Kioske an Start und Ziel, Bobcafé"],
+        ["Tipp","v","Warm anziehen, man steht stundenlang im Freien"]],
+  web:"https://www.olympiaworld.at/"},
+ {id:"tivoli",cat:"sport",name:"Tivoli Stadion Tirol (WSG Tirol)",lat:47.2558,lon:11.4106,addr:"Stadionstraße 1, 6020 Innsbruck",
+  rows:[["Liga","s","WSG Tirol, ADMIRAL Bundesliga (höchste österreichische Männer-Liga)"],
+        ["Kapazität","s","Ca. 16.000 Plätze"],
+        ["Winterpause","s","Nach 12.12. erst wieder ab 22.–24.01.2027"],
+        ["Tickets","w","Über wsg-fussball.at"]],
+  web:"https://www.wsg-fussball.at/"},
+ {id:"streif",cat:"sport",name:"Hahnenkamm-Rennen Kitzbühel",lat:47.4375,lon:12.3955,approx:1,addr:"Zielgelände Streif, 6370 Kitzbühel",
+  rows:[["Was","s","Ski-Weltcup der Männer: Super-G, Abfahrt, Slalom"],
+        ["Tickets","s","Nur im Vorverkauf, keine Tageskasse"],
+        ["Anreise","s","Zug ab Innsbruck ca. 1 h; Shuttle zum Bahnhof Kitzbühel Hahnenkamm nahe Ziel"],
+        ["Training","s","An den Trainingstagen freier Eintritt"]],
+  web:"https://hahnenkamm.com/"},
+ {id:"seefeld",cat:"sport",name:"Arena365 Seefeld",lat:47.3290,lon:11.1880,approx:1,addr:"Langlaufstadion, 6100 Seefeld in Tirol",
+  rows:[["Was","s","Nordic Combined Triple, Weltcup Nordische Kombination Frauen und Männer"],
+        ["Anreise","w","Mittenwaldbahn ab Innsbruck Hbf ca. 40 min"]],
+  web:"https://www.weltcup-seefeld.com/"}
+);
+
+P.push(
+ {id:"olympiahalle",cat:"musik",name:"Olympiahalle Innsbruck",lat:47.2578,lon:11.4097,addr:"Olympiastraße 10, 6020 Innsbruck",
+  rows:[["Was","s","Größte Konzerthalle Tirols, bis ca. 12.000 Leute bei Konzerten"],
+        ["Tickets","s","Über olympiaworld.at"],
+        ["Anreise","w","Direkt neben Haie-Arena und Tivoli, Bus O / Straßenbahn bis Olympiaworld"]],
+  web:"https://www.olympiaworld.at/events-tickets/"},
+ {id:"musichall",cat:"musik",name:"Music Hall Innsbruck",lat:47.2600,lon:11.4290,approx:1,addr:"Burgenlandstraße 8, 6020 Innsbruck",
+  rows:[["Was","s","Mittelgroße Halle für Rock, Metal, Hip-Hop und Partys"],
+        ["Adresse","v","Adresse und Marker vor dem Hingehen prüfen"]],
+  web:"https://www.google.com/search?q=Music+Hall+Innsbruck+Programm"},
+ {id:"congress",cat:"musik",name:"Congress Innsbruck",lat:47.2700,lon:11.3965,addr:"Rennweg 3, 6020 Innsbruck",
+  rows:[["Was","s","Konzertsäle (Saal Tirol, Dogana): Klassik, Singer-Songwriter, Musicals, Neujahrskonzerte"],
+        ["Lage","s","Altstadtrand neben dem Hofgarten"]],
+  web:"https://www.cmi.at/"}
+);
+
+// Bergbahnen: to = Bergstationen [lon,lat,Label] als Kette ab Talstation
+P.push(
+ {id:"nordkette",cat:"bahn",name:"Nordkettenbahnen",lat:47.2697,lon:11.3963,addr:"Talstation Congress, Rennweg 3, 6020 Innsbruck",
+  to:[[11.3990,47.2865,"Hungerburg 860 m"],[11.3800,47.3060,"Seegrube 1.905 m"],[11.3860,47.3125,"Hafelekar 2.256 m"]],
+  rows:[["Wohin","s","3 Bahnen: Hungerburgbahn (Congress → Alpenzoo → Hungerburg), Seegrubenbahn, Hafelekarbahn. Bis oben ca. 20 min"],
+        ["Saison","s","Winter 20.11.2026 bis 25.04.2027, Takt alle 15 min"],
+        ["Zeiten","s","Hungerburgbahn Mo–Fr 7:15–19:15, Sa/So 8:00–19:15; Seegrube 8:30–17:30; Hafelekar 9:00–16:45"],
+        ["Abends","s","Erster Freitag im Monat: Seegrubenbahn bis 23:30"],
+        ["Preise","w","Erw. hin/zurück: Hungerburg 15,30 €, Altstadt–Seegrube 53,10 €, bis Hafelekar 59 €"],
+        ["Tipp","v","Seegrube für Sonnenuntergang und Stadtblick; Hungerburgbahn als schneller Weg zum Alpenzoo"]],
+  web:"https://www.nordkette.com/"},
+ {id:"patscherkofel",cat:"bahn",name:"Patscherkofelbahn",lat:47.2290,lon:11.4135,approx:1,addr:"Talstation, Römerstraße, 6080 Innsbruck-Igls",
+  to:[[11.4560,47.2140,"Patscherkofel 2.000 m"]],
+  rows:[["Wohin","s","Von Igls auf den Patscherkofel, Innsbrucks Hausberg im Süden"],
+        ["Saison","s","12.12.2026 bis 29.03.2027, täglich 8:30–16:00"],
+        ["Abends","s","Abendskilauf Di und Do bis 18:30 auf der Heiligwasserwiese"],
+        ["Anreise","w","Bus J ab Innsbruck bis Igls, dann kurzer Fußweg"],
+        ["Tipp","v","Rodeln und Winterwandern zum Patscherkofelhaus"]],
+  web:"https://www.patscherkofelbahn.at/"},
+ {id:"muttereralm",cat:"bahn",name:"Muttereralmbahn",lat:47.2340,lon:11.3800,approx:1,addr:"Talstation, 6162 Mutters",
+  to:[[11.3640,47.2160,"Muttereralm 1.600 m"]],
+  rows:[["Wohin","s","Von Mutters auf die Muttereralm"],
+        ["Saison","s","Wintersaison ab 04.12.2026"],
+        ["Anreise","w","Stubaitalbahn (Linie STB) ab Innsbruck bis Mutters"],
+        ["Tipp","v","Kleines, familiäres Skigebiet; die Rodelbahn Mutters ist auch auf der Karte"]],
+  web:"https://www.muttereralm.at/"},
+ {id:"glungezer",cat:"bahn",name:"Glungezerbahn",lat:47.2560,lon:11.5340,approx:1,addr:"Talstation, 6075 Tulfes",
+  to:[[11.5460,47.2330,"Tulfein/Glungezer"]],
+  rows:[["Wohin","s","Von Tulfes ins Skigebiet Glungezer"],
+        ["Saison","s","Wintersaison ab 04.12.2026"],
+        ["Anreise","w","Bus ab Innsbruck/Hall nach Tulfes"]],
+  web:"https://www.glungezerbahn.at/"},
+ {id:"lizum",cat:"bahn",name:"Axamer Lizum",lat:47.1950,lon:11.3020,approx:1,addr:"Talstation Hoadlbahn, 6094 Axamer Lizum",
+  to:[[11.2850,47.1880,"Hoadl 2.340 m"]],
+  rows:[["Wohin","s","Größtes Skigebiet direkt bei Innsbruck (Olympia 1964), Hoadlbahn auf den Hoadl"],
+        ["Saison","s","26.11.2026 bis 11.04.2027, täglich 8:30–16:00"],
+        ["Anreise","s","Skibus ab Innsbruck an Betriebstagen"],
+        ["Tipp","v","Beste Wahl für einen ganzen Skitag ohne lange Anfahrt"]],
+  web:"https://www.axamer-lizum.at/winter"},
+ {id:"gletscher",cat:"bahn",name:"Stubaier Gletscher",lat:47.0080,lon:11.1200,approx:1,addr:"Talstation Mutterberg, 6167 Neustift im Stubaital",
+  to:[[11.1150,46.9930,"Gletscher bis 3.210 m"]],
+  rows:[["Wohin","s","Gletscherskigebiet, schneesicher von Herbst bis Frühjahr"],
+        ["Preis","w","Tageskarte Erw. Winter 2026/27 75,50 €"],
+        ["Anreise","w","Bus ab Innsbruck durchs Stubaital, ca. 1 h"]],
+  web:"https://www.stubaier-gletscher.com/"}
+);
+
+// Kalender. k:"m" = Konzert, sonst Sport. conf wie oben. Stand 04.12.2026
+const EV = [
+ {d:"2026-12-04",t:"09:00",v:"eiskanal",title:"Weltcup Skeleton (Männer, Frauen, Mixed)",conf:"s"},
+ {d:"2026-12-05",t:"09:30",v:"eiskanal",title:"Weltcup 2er-Bob Männer, Monobob Frauen",conf:"s"},
+ {d:"2026-12-06",t:"10:00",v:"eiskanal",title:"Weltcup 2er-Bob Frauen, 4er-Bob Männer",conf:"s"},
+ {d:"2026-12-06",t:"17:30",v:"haie",title:"HC Innsbruck – Olimpija Ljubljana",conf:"s"},
+ {d:"2026-12-11",t:"09:30",v:"eiskanal",title:"Weltcup Skeleton (Männer, Frauen, Mixed)",conf:"s"},
+ {d:"2026-12-12",t:"11:00",v:"eiskanal",title:"Weltcup Monobob Frauen, 4er-Bob Männer",conf:"s"},
+ {d:"2026-12-12",t:"17:00",v:"tivoli",title:"WSG Tirol – SCR Altach",conf:"s"},
+ {d:"2026-12-13",t:"09:00",v:"eiskanal",title:"Weltcup 2er-Bob Frauen, 4er-Bob Männer",conf:"s"},
+ {d:"2026-12-18",t:"19:15",v:"haie",title:"HC Innsbruck – EC-KAC",conf:"s"},
+ {d:"2026-12-22",t:"19:15",v:"haie",title:"HC Innsbruck – FTC-Telekom",conf:"s"},
+ {d:"2026-12-28",t:"19:15",v:"haie",title:"HC Innsbruck – Pioneers Vorarlberg",conf:"s"},
+ {d:"2027-01-01",t:"17:30",v:"haie",title:"HC Innsbruck – Black Wings Linz",conf:"s"},
+ {d:"2027-01-02",v:"bergisel",title:"Vierschanzentournee Frauen (Premiere)",conf:"w",note:"Laut FIS-Kalenderentwurf, Uhrzeit offen"},
+ {d:"2027-01-03",v:"bergisel",title:"Vierschanzentournee Männer",conf:"w",note:"Laut FIS-Kalenderentwurf, Uhrzeit offen"},
+ {d:"2027-01-03",t:"17:30",v:"haie",title:"HC Innsbruck – EC-KAC",conf:"s"},
+ {d:"2027-01-09",t:"17:30",v:"haie",title:"HC Innsbruck – Fehérvár AV19",conf:"s"},
+ {d:"2027-01-10",t:"17:30",v:"haie",title:"HC Innsbruck – VSV",conf:"s"},
+ {d:"2027-01-22",v:"streif",title:"Hahnenkamm Super-G",conf:"s"},
+ {d:"2027-01-23",v:"streif",title:"Hahnenkamm Abfahrt",conf:"s"},
+ {d:"2027-01-23",v:"tivoli",title:"WSG Tirol – LASK",conf:"w",note:"Runde 22.–24.01., genauer Tag noch nicht fixiert"},
+ {d:"2027-01-24",v:"streif",title:"Hahnenkamm Slalom",conf:"s"},
+ {d:"2027-01-27",t:"19:15",v:"haie",title:"HC Innsbruck – Vienna Capitals",conf:"s"},
+ {d:"2027-01-29",end:"2027-01-31",v:"seefeld",title:"Nordic Combined Triple",conf:"s"},
+ {d:"2027-01-29",t:"19:15",v:"haie",title:"HC Innsbruck – HC Pustertal",conf:"s"},
+ {d:"2027-02-01",end:"2027-02-07",v:"eiskanal",title:"Rodel-Weltmeisterschaft (Kunstbahn + Naturbahn)",conf:"s"},
+ {d:"2027-02-05",t:"19:15",v:"haie",title:"HC Innsbruck – HCB Südtirol (Bozen)",conf:"s"},
+ {d:"2027-02-06",v:"tivoli",title:"WSG Tirol – SK Rapid",conf:"w",note:"Runde 05.–07.02., genauer Tag noch nicht fixiert"},
+ {d:"2027-02-07",t:"17:30",v:"haie",title:"HC Innsbruck – Graz99ers",conf:"s"},
+ {d:"2027-02-24",t:"19:15",v:"haie",title:"HC Innsbruck – Milano HC",conf:"s"},
+ {d:"2027-02-27",v:"tivoli",title:"WSG Tirol – WAC",conf:"w",note:"Runde 26.–28.02., genauer Tag noch nicht fixiert"},
+ // Konzerte
+ {k:"m",d:"2026-12-04",t:"20:00",v:"treibhaus",title:"Tasheeno (Trippin Tour)",conf:"w"},
+ {k:"m",d:"2026-12-04",v:"pmk",title:"Dezinformacije",conf:"w"},
+ {k:"m",d:"2026-12-05",v:"treibhaus",title:"Martin Tingvall (Jazz-Piano)",conf:"w"},
+ {k:"m",d:"2026-12-05",t:"20:00",v:"musichall",title:"Glueboys",conf:"w"},
+ {k:"m",d:"2026-12-05",v:"pmk",title:"SYRIX",conf:"w"},
+ {k:"m",d:"2026-12-06",t:"20:00",v:"congress",title:"Philipp Poisel, Adventskonzert solo",conf:"s"},
+ {k:"m",d:"2026-12-07",v:"pmk",title:"H.P. Zinker",conf:"w"},
+ {k:"m",d:"2026-12-08",t:"19:45",v:"musichall",title:"Avatar (Metal)",conf:"s"},
+ {k:"m",d:"2026-12-08",t:"19:00",v:"congress",title:"Galakonzert Tiroler Kaiserjägermusik",conf:"s",note:"ab ca. 26 €"},
+ {k:"m",d:"2026-12-10",t:"19:00",v:"treibhaus",title:"Nina „Fiva“ Sonnenberg",conf:"w"},
+ {k:"m",d:"2026-12-11",end:"2026-12-12",v:"pmk",title:"Pigeon Fest (Punk/Garage)",conf:"w"},
+ {k:"m",d:"2026-12-17",t:"20:00",v:"treibhaus",title:"NENDA (Hip-Hop)",conf:"s"},
+ {k:"m",d:"2026-12-17",v:"pmk",title:"Opium Masala",conf:"w"},
+ {k:"m",d:"2026-12-18",v:"pmk",title:"Soulprison",conf:"w"},
+ {k:"m",d:"2026-12-19",v:"musichall",title:"Turbobier",conf:"w"},
+ {k:"m",d:"2026-12-20",v:"musichall",title:"The Four Owls (Hip-Hop)",conf:"w"},
+ {k:"m",d:"2026-12-31",end:"2027-01-01",v:"congress",title:"Neujahrskonzert Tiroler Symphonieorchester",conf:"s"},
+ {k:"m",d:"2027-01-03",t:"20:00",v:"congress",title:"Die Nacht der Musicals",conf:"s",note:"ab ca. 52 €"},
+ {k:"m",d:"2027-01-06",t:"10:30",v:"congress",title:"Innstrumenti Neujahrskonzert (auch 18:00)",conf:"s"},
+ {k:"m",d:"2027-01-08",v:"congress",title:"ABBA – Mamma Mia and much more",conf:"w"},
+ {k:"m",d:"2027-02-11",v:"pmk",title:"Dirty Sound Magnet (Psych-Rock)",conf:"w"},
+ {k:"m",d:"2027-02-27",t:"20:00",v:"olympiahalle",title:"Unheilig",conf:"s",note:"Einlass/Beginn je nach Quelle 19:15 oder 20:00"},
+ {k:"m",d:"2027-03-06",v:"olympiahalle",title:"James Blunt (Airplane Mode Tour)",conf:"s"},
+ {k:"m",d:"2027-04-02",v:"olympiahalle",title:"Gigi D'Agostino",conf:"w"}
+];
+let kf="all";
+const evFiltered=()=>upcoming().filter(e=>kf==="all"||(kf==="m")===(e.k==="m"));
+function calVenues(){const ids=new Set(evFiltered().map(e=>e.v));return P.filter(p=>ids.has(p.id)&&p.id!=="streif")}
+const MON=["Jänner","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
+const pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const todayStr=(()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")})();
+const upcoming=()=>EV.filter(e=>(e.end||e.d)>=todayStr).sort((a,b)=>a.d.localeCompare(b.d)||(a.t||"").localeCompare(b.t||""));
+const fmtD=e=>{const a=pd(e.d);let s=WD[a.getDay()]+" "+a.getDate()+". "+MON[a.getMonth()];if(e.end){const b=pd(e.end);s+=" – "+WD[b.getDay()]+" "+b.getDate()+". "+MON[b.getMonth()]}return s};
+let mode="orte";
+
+const PLACES_BG = [
+ ["Innsbruck",11.394,47.268,"big"],["Hall",11.506,47.283],["Zirl",11.24,47.274],["Telfs",11.07,47.307],
+ ["Schwaz",11.708,47.351],["Jenbach",11.778,47.39],["Fügen",11.852,47.355],["Längenfeld",10.968,47.075],
+ ["Igls",11.408,47.232],["Mutters",11.383,47.235],["Rinn",11.503,47.252],["Oberperfuss",11.250,47.243],
+ ["Flughafen",11.344,47.260],["Hbf",11.400,47.263],["Nordkette",11.385,47.305,"mtn"],["Ötztal",10.92,47.15,"mtn"],["Zillertal",11.88,47.30,"mtn"],["Wattens",11.597,47.293],["Seefeld",11.188,47.340],["Kitzbühel",12.392,47.447],["Tulfes",11.53,47.262],["Axams",11.28,47.23],["Neustift",11.31,47.11]
+];
+const RIVERS = [
+ {w:7,pts:[[10.80,47.24],[10.88,47.235],[10.97,47.255],[11.07,47.295],[11.17,47.285],[11.24,47.276],[11.33,47.262],[11.37,47.266],[11.392,47.269],[11.41,47.272],[11.45,47.273],[11.50,47.279],[11.60,47.293],[11.70,47.345],[11.78,47.39],[11.90,47.45]]},
+ {w:3,pts:[[11.40,47.18],[11.403,47.22],[11.405,47.25],[11.41,47.271]]},
+ {w:3,pts:[[10.97,47.0],[10.965,47.07],[10.93,47.14],[10.89,47.20],[10.88,47.235]]},
+ {w:3,pts:[[11.86,47.25],[11.855,47.33],[11.80,47.39]]}
+];
+
+// --- state ---
+const COS = Math.cos(47.27*Math.PI/180);
+const proj = (lon,lat)=>[(lon-11.39)*COS*1000, -(lat-47.27)*1000];
+let active = new Set(Object.keys(CATS));
+let view = {x0:0,y0:0,s:1}; // world origin at top-left, px per unit
+let sel = null;
+let done = {};
+try{ done = JSON.parse(localStorage.getItem("jik-done")||"{}") }catch(e){}
+const saveDone=()=>{ try{localStorage.setItem("jik-done",JSON.stringify(done))}catch(e){} };
+
+const wrap = document.getElementById("mapwrap"), svg = document.getElementById("map"), ov = document.getElementById("overlay");
+
+function drawSvgBase(){
+  let h = "";
+  RIVERS.forEach(r=>{
+    const d = r.pts.map((p,i)=>{const [x,y]=proj(p[0],p[1]);return (i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)}).join(" ");
+    h += `<path d="${d}" fill="none" stroke="#9cc3d9" stroke-width="${r.w}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  });
+  // city blob
+  const [cx,cy]=proj(11.40,47.266);
+  h = `<ellipse cx="${cx}" cy="${cy}" rx="45" ry="16" fill="#e4ddcf"/>` + h;
+  svg.innerHTML = `<rect x="-5000" y="-5000" width="10000" height="10000" fill="#efeadf"/>` + h;
+}
+
+function visible(){ return P.filter(p=>active.has(p.cat)); }
+
+function fit(list){
+  list = list && list.length ? list : P;
+  const pts = list.map(p=>proj(p.lon,p.lat));
+  let minx=Math.min(...pts.map(p=>p[0])), maxx=Math.max(...pts.map(p=>p[0]));
+  let miny=Math.min(...pts.map(p=>p[1])), maxy=Math.max(...pts.map(p=>p[1]));
+  const minSpan=25; if(maxx-minx<minSpan){const c=(minx+maxx)/2;minx=c-minSpan/2;maxx=c+minSpan/2}
+  if(maxy-miny<minSpan*0.6){const c=(miny+maxy)/2;miny=c-minSpan*0.3;maxy=c+minSpan*0.3}
+  const W=wrap.clientWidth, H=wrap.clientHeight, pad=50;
+  const s=Math.min((W-2*pad)/(maxx-minx),(H-2*pad)/(maxy-miny));
+  view.s=s; view.x0=(minx+maxx)/2 - W/2/s; view.y0=(miny+maxy)/2 - H/2/s;
+  render();
+}
+
+function toScreen(x,y){ return [(x-view.x0)*view.s,(y-view.y0)*view.s]; }
+
+function render(){
+  const W=wrap.clientWidth,H=wrap.clientHeight;
+  svg.setAttribute("viewBox",`${view.x0} ${view.y0} ${W/view.s} ${H/view.s}`);
+  let h="";
+  PLACES_BG.forEach(([n,lon,lat,cls])=>{
+    const [x,y]=toScreen(...proj(lon,lat));
+    if(x<-50||y<-20||x>W+50||y>H+20) return;
+    if(n==="Hbf"&&view.s<9) return;
+    h+=`<div class="lbl ${cls||""}" style="left:${x}px;top:${y+ (cls?0:14)}px">${n}</div>`;
+  });
+  let ln="";
+  visible().filter(p=>p.to).forEach(p=>{
+    let prev=proj(p.lon,p.lat);
+    p.to.forEach(([lon,lat,l])=>{const q=proj(lon,lat);
+      ln+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#0369a1" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/><circle cx="${q[0]}" cy="${q[1]}" r="${5/view.s}" fill="#0369a1" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+      const [x,y]=toScreen(...q); h+=`<div class="lbl top" style="left:${x}px;top:${y-14}px">▲ ${l}</div>`; prev=q;});
+  });
+  let g=svg.querySelector("#lines"); if(!g){g=document.createElementNS("http://www.w3.org/2000/svg","g");g.id="lines";svg.appendChild(g)} g.innerHTML=ln;
+  visible().forEach(p=>{
+    const [x,y]=toScreen(...proj(p.lon,p.lat)); const c=CATS[p.cat];
+    h+=`<div class="mk ${sel===p.id?"sel":""} ${done[p.id]?"done":""}" data-id="${p.id}" title="${p.name}" style="left:${x}px;top:${y}px;background:${c.color}">${c.icon}</div>`;
+  });
+  ov.innerHTML=h;
+  ov.querySelectorAll(".mk").forEach(m=>m.addEventListener("click",e=>{e.stopPropagation();showDetail(m.dataset.id)}));
+}
+
+function chips(){
+  const el=document.getElementById("chips"); let h=`<button class="chip" data-c="all" aria-pressed="${active.size===Object.keys(CATS).length}">Alle</button>`;
+  for(const [k,c] of Object.entries(CATS)){
+    const n=P.filter(p=>p.cat===k).length;
+    h+=`<button class="chip" data-c="${k}" aria-pressed="${active.has(k)&&active.size!==Object.keys(CATS).length}"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.name} <span class="n">${n}</span></button>`;
+  }
+  el.innerHTML=h;
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c;
+    if(c==="all") active=new Set(Object.keys(CATS));
+    else if(active.size===Object.keys(CATS).length) active=new Set([c]);
+    else if(active.has(c)){ active.delete(c); if(!active.size) active=new Set(Object.keys(CATS)); }
+    else active.add(c);
+    sel=null; chips(); mode==="kal"?showCal():showList(); fit(visible());
+  });
+}
+
+function badge(c){return c==="s"?'<span class="tag t-s">Sicher</span>':c==="w"?'<span class="tag t-w">Wahrscheinlich</span>':'<span class="tag t-v">Vermutung</span>'}
+
+function tabs(){return `<div class="tabs"><button data-m="orte" class="${mode==="orte"?"on":""}">📍 Orte</button><button data-m="kal" class="${mode==="kal"?"on":""}">📅 Kalender</button></div>`}
+function bindTabs(panel){panel.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m; sel=null;
+  if(mode==="kal"){calMap();showCal();}
+  else showList();
+})}
+function calMap(){const v=calVenues();active=new Set(v.map(p=>p.cat));chips();fit(v)}
+function showCal(){
+  const panel=document.getElementById("panel"); mode="kal";
+  let h=tabs()+`<div class="kf">${[["all","Alle"],["s","🏆 Sport"],["m","🎵 Konzerte"]].map(([k,n])=>`<button data-k="${k}" class="${kf===k?"on":""}">${n}</button>`).join("")}</div><div class="list">`, cur="";
+  const ev=evFiltered();
+  if(!ev.length) h+=`<div class="mon">Keine kommenden Termine eingetragen</div>`;
+  ev.forEach((e,i)=>{
+    const a=pd(e.d), key=a.getFullYear()+"-"+a.getMonth();
+    if(key!==cur){cur=key;h+=`<div class="mon">${MON[a.getMonth()]} ${a.getFullYear()}</div>`}
+    const p=P.find(x=>x.id===e.v), c=CATS[p.cat];
+    h+=`<div class="ev" data-v="${e.v}"><div class="dt" style="background:${e.k==="m"?"#ea580c":c.color}"><small>${WD[a.getDay()]}</small><b>${a.getDate()}</b></div><div><div class="tt">${badge(e.conf)}${e.title}</div><div class="meta">${e.end?fmtD(e)+" · ":""}${e.t?e.t+" Uhr · ":""}${p.name.replace(/ \(.*\)/,"")}${e.note?" · "+e.note:""}</div></div></div>`;
+  });
+  h+=`</div><div class="hint">Profisport in und um Innsbruck plus Konzerte in Innsbruck, Stand 04.12.2026. Termin antippen zeigt den Ort auf der Karte. Zeiten vor dem Hingehen beim Veranstalter prüfen. Konzert-Auswahl ist nicht vollständig: Kabarett und Comedy sind nicht drin. Frauenfußball: 2. Liga bis März in Winterpause.</div>`;
+  panel.innerHTML=h; panel.scrollTop=0; bindTabs(panel);
+  panel.querySelectorAll(".kf button").forEach(b=>b.onclick=()=>{kf=b.dataset.k;sel=null;showCal();calMap()});
+  panel.querySelectorAll(".ev").forEach(r=>r.onclick=()=>{const p=P.find(x=>x.id===r.dataset.v);active.add(p.cat);chips();showDetail(p.id,true)});
+}
+function showList(){
+  const panel=document.getElementById("panel"); mode="orte";
+  const vis=visible();
+  let h=tabs()+`<div class="list">`;
+  for(const [k,c] of Object.entries(CATS)){
+    const items=vis.filter(p=>p.cat===k); if(!items.length) continue;
+    items.forEach(p=>{
+      h+=`<div class="item ${done[p.id]?"done":""}" data-id="${p.id}"><div class="ic" style="background:${c.color}20">${c.icon}</div><div><b>${p.name}</b><small>${c.name} · ${p.addr.split(",").slice(-1)[0].trim()}</small></div></div>`;
+    });
+  }
+  h+=`</div><div class="hint">Tipp: Kategorie antippen filtert die Karte. Ein zweites Antippen fügt weitere hinzu. Erledigte Orte werden grau.</div>`;
+  panel.innerHTML=h; panel.scrollTop=0; bindTabs(panel);
+  panel.querySelectorAll(".item").forEach(i=>i.onclick=()=>showDetail(i.dataset.id,true));
+}
+
+function showDetail(id,center){
+  const p=P.find(x=>x.id===id), c=CATS[p.cat]; sel=id;
+  const q=encodeURIComponent(p.name+", "+p.addr);
+  let h=`<div class="detail"><button class="back" id="back">← ${mode==="kal"?"Kalender":"Alle Orte"}</button><br>
+  <span class="cat" style="background:${c.color}">${c.icon} ${c.name}</span>
+  <h2>${p.name}</h2><div class="addr">${p.addr}${p.approx?" · Marker-Position ungefähr":""}</div>`;
+  p.rows.forEach(([k,conf,v])=>h+=`<div class="row"><span>${k}</span><span>${badge(conf)}${v}</span></div>`);
+  if(p.cat==="bahn") h+=`<div class="row"><span>Skipass</span><span>${badge("s")}SKI plus CITY Pass Stubai Innsbruck gilt in 12 Skigebieten rund um Innsbruck plus Skibusse und Stadt-Attraktionen. 2 Tage 162 €, 3 Tage 223 € (Erw., 2026/27)</span></div>`;
+  const pev=upcoming().filter(e=>e.v===id);
+  if(pev.length){h+=`<div class="row"><span>Termine</span><span>${pev.map(e=>`<div class="evrow">${badge(e.conf)}<b>${fmtD(e)}</b>${e.t?", "+e.t+" Uhr":""}<br>${e.title}</div>`).join("")}</span></div>`}
+  h+=`<div class="actions">
+    <a class="btn primary" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Route</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>
+    <a class="btn" href="${p.web}" target="_blank" rel="noopener">Website</a>
+    <button class="btn ${done[id]?"done-on":""}" id="donebtn">${done[id]?"✓ Erledigt":"Als erledigt markieren"}</button>
+  </div></div>`;
+  const panel=document.getElementById("panel"); panel.innerHTML=h; panel.scrollTop=0;
+  document.getElementById("back").onclick=()=>{sel=null;mode==="kal"?showCal():showList();render()};
+  document.getElementById("donebtn").onclick=()=>{ if(done[id]) delete done[id]; else done[id]=1; saveDone(); showDetail(id); };
+  if(center){ const [x,y]=proj(p.lon,p.lat); const W=wrap.clientWidth,H=wrap.clientHeight; if(view.s<20) view.s=20; view.x0=x-W/2/view.s; view.y0=y-H/2/view.s; }
+  render();
+  if(window.innerWidth<=860 && !center) panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function zoomAt(f,sx,sy){
+  const W=wrap.clientWidth,H=wrap.clientHeight; sx=sx??W/2; sy=sy??H/2;
+  const wx=view.x0+sx/view.s, wy=view.y0+sy/view.s;
+  view.s=Math.max(0.5,Math.min(200,view.s*f)); view.x0=wx-sx/view.s; view.y0=wy-sy/view.s; render();
+}
+document.getElementById("zin").onclick=()=>zoomAt(1.6);
+document.getElementById("zout").onclick=()=>zoomAt(1/1.6);
+document.getElementById("zfit").onclick=()=>fit(visible());
+wrap.addEventListener("wheel",e=>{e.preventDefault();const r=wrap.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+
+// drag + pinch
+const ptrs=new Map(); let last=null, pinch=null;
+wrap.addEventListener("pointerdown",e=>{ if(e.target.closest(".mk,.zoom")) return; wrap.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]); wrap.classList.add("drag"); last=[e.clientX,e.clientY]; if(ptrs.size===2){const a=[...ptrs.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);} });
+wrap.addEventListener("pointermove",e=>{
+  if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2&&pinch){const a=[...ptrs.values()];const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const r=wrap.getBoundingClientRect();zoomAt(d/pinch,(a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top);pinch=d;return;}
+  if(ptrs.size===1&&last){view.x0-=(e.clientX-last[0])/view.s;view.y0-=(e.clientY-last[1])/view.s;last=[e.clientX,e.clientY];render();}
+});
+const up=e=>{ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(!ptrs.size){wrap.classList.remove("drag");last=null;} else last=[...ptrs.values()][0];};
+wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
+window.addEventListener("resize",()=>render());
+
+drawSvgBase(); chips(); showList();
+requestAnimationFrame(()=>fit(P.filter(p=>!["therme","bahn"].includes(p.cat)&&p.id!=="streif"&&p.id!=="seefeld")));
+</script>
+</body>
+</html>

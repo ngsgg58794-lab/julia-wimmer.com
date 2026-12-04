@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spazierrunden ab Arzl</title>
+<meta name="robots" content="noindex">
+
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--mute:#6b746e;--line:#e3ded3;--accent:#2f6b4f;--water:#9cc3d8}
+@media (prefers-color-scheme:dark){:root{--bg:#141815;--card:#1d221e;--ink:#e8ece9;--mute:#9aa49e;--line:#2c332e;--accent:#7cc39c;--water:#35566a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="ibknav" aria-label="Innsbruck-Tools" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:8px 20px;font:500 13px/1.4 system-ui,sans-serif;background:#0E0F0C;color:#F2F3EF"><a href="../../#a-07" style="color:#F2F3EF;opacity:.75;text-decoration:none">&larr; juliawimmer.de</a><span aria-hidden="true" style="opacity:.4">|</span><a href="../../innsbruck/">Karte & Kalender</a><a href="../../innsbruck/essen/">Essen gehen</a><a href="../../innsbruck/spazieren/" aria-current="page">Spazierrunden</a></nav><style>.ibknav a{color:#F2F3EF;text-decoration:none}.ibknav a:hover{text-decoration:underline}.ibknav a[aria-current]{color:#ff5ca8;font-weight:700}</style>
+<style>
+header{padding:24px 20px 8px;max-width:1100px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.6rem}
+.sub{color:var(--mute);margin:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.filters b{font-size:.85rem;color:var(--mute);width:42px}
+.st{font-size:.85rem;margin:-2px 0 8px;display:flex;flex-direction:column;gap:2px}
+.st span::before{content:"● ";}
+.st .op{color:#2e8b57}.st .cl{color:#b5523b}.st .unk{color:var(--mute)}
+.empty{color:var(--mute);padding:20px;text-align:center;background:var(--card);border-radius:12px;border:1px dashed var(--line)}
+.filters button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+.filters button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+<header>
+  <h1>Spazierrunden ab Arzl</h1>
+  <p class="sub">Innsbruck-Arzl · 35 Runden von 30 min bis 2 h plus 2 Bonus-Touren · Filter kombinierbar · Start und Ziel in Arzl (eine Route mit Bahn zurück)</p>
+  <div class="filters" id="fd"><b>Dauer</b>
+    <button data-f="all" class="on">Alle</button>
+    <button data-f="short">bis 1 h</button>
+    <button data-f="mid">1–1,5 h</button>
+    <button data-f="long">ab 1,5 h</button>
+  </div>
+  <div class="filters" id="fk"><b>Art</b>
+    <button data-k="cafe">☕ Café</button>
+    <button data-k="rest">🍽 Restaurant</button>
+    <button data-k="natur">🌲 viel Natur</button>
+    <button data-k="flat">〰 flach</button>
+    <button data-k="open">🕒 Einkehr jetzt offen</button>
+  </div>
+  <p class="sub" id="count" style="margin-top:10px"></p>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;position:sticky;top:12px}
+@media (max-width:820px){.mapbox{position:static}}
+#map{width:100%;height:auto;display:block}
+.note{font-size:.78rem;color:var(--mute);margin:6px 4px 2px}
+.list{display:flex;flex-direction:column;gap:10px}
+.r{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px;cursor:pointer}
+.r.sel{outline:2px solid var(--c)}
+.r h2{margin:0;font-size:1.05rem;display:flex;justify-content:space-between;gap:8px}
+.r h2 span{color:var(--mute);font-weight:500;white-space:nowrap}
+.r p{margin:6px 0 8px;font-size:.92rem}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tags i{font-style:normal;font-size:.75rem;background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--mute)}
+.r a{font-size:.88rem;color:var(--accent);font-weight:600;text-decoration:none}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:.82rem}
+</style>
+<main>
+  <div class="mapbox">
+    <svg id="map" viewBox="0 0 1000 720" role="img" aria-label="Schematische Karte der Routen"></svg>
+    <p class="note">Schematisch: Linien verbinden die Wegpunkte direkt. Den echten Wegverlauf zeigt der Link „In Google Maps öffnen“. Karte antippen oder Route wählen.</p>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+<footer>Zeiten geschätzt für gemütliches Tempo inkl. Höhenmeter. Im Winter können Hangwege, Klamm und Almwege vereist sein: Schuhe mit gutem Profil oder Grödel. Öffnungszeiten laut Google (Stand Dezember 2026), Feiertage und Saisonpausen sind nicht berücksichtigt: vorher kurz anrufen.</footer>
+
+<script>
+const HOME=[47.2815,11.4365];
+const R=[
+ {n:"Kalvarienberg",d:"30–40 min",m:35,k:"",t:["Aussicht","steil"],p:"Kurzer, steiler Anstieg zur Kalvarienbergkirche, etwa 100 m über der Stadt. Rundumblick über Innsbruck.",w:[[47.2831507,11.4345159,"Kalvarienberg"]]},
+ {n:"Café-Restaurant am Arzler Schießstand",d:"45 min",m:45,k:"cafe rest",t:["Terrasse","Aussicht"],p:"Kurz bergauf zum Waldrand, oben eine Terrasse mit großem Blick über die Stadt. Do–So geöffnet (So bis 16 Uhr), Mo–Mi zu.",w:[[47.2894614,11.4272342,"Arzler Schießstand"]]},
+ {n:"Eggenwald & Kalvarienberg",d:"50 min",m:50,k:"natur cafe rest",t:["Waldrand","Aussicht"],p:"Bergauf zum Waldrand am Arzler Schießstand, auf dem Waldweg nach Osten und über den Kalvarienberg zurück. Kurz, aber fast durchgehend im Grünen.",w:[[47.2894614,11.4272342,"Arzler Schießstand"],[47.2831507,11.4345159,"Kalvarienberg"]]},
+ {n:"Mühlauer Klamm kurz",d:"1 h",m:60,k:"natur",t:["Schlucht","Bach"],p:"Zum Eingang der Klamm und ein Stück am Bach hinauf, dann umkehren. Die kurze Version der Klamm ohne den steilen Teil bis zur Aussicht.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"]]},
+ {n:"Rechenhof direkt",d:"1 h",m:60,k:"natur rest",t:["Wald","ca. 250 Hm"],p:"Direkt durch den Wald hinauf zum Rechenhof und auf dem gleichen Weg zurück. Ruhig, kaum Häuser.",w:[[47.294903,11.4313195,"Rechenhof"]]},
+ {n:"Canisiusbrünnl",d:"1 h",m:60,k:"rest natur",t:["Wald","ca. 200 Hm"],p:"Am Waldrand hinauf zum Gasthaus oberhalb von Rum. Mi–So geöffnet, Mo/Di Ruhetag.",w:[[47.2901387,11.4424654,"Canisiusbrünnl"]]},
+ {n:"Inn & Sillmündung",d:"1 h",m:60,k:"flat",t:["Fluss"],p:"Flach am Inn entlang bis zur Mündung der Sill und zur Mühlauer Brücke. Beste Wahl bei Glätte.",w:[[47.2788132,11.415724,"Sillmündung"],[47.2802623,11.4049311,"Mühlauer Brücke"]]},
+ {n:"Mühlau & Gasthof Koreth",d:"1 h",m:60,k:"rest",t:["Dorfkern"],p:"Am Hangfuß nach Mühlau zum traditionellen Gasthof am Hauptplatz, zurück flach über den Inn.",w:[[47.2833359,11.4123348,"Gasthof Koreth"],[47.2788132,11.415724,"Sillmündung"]]},
+ {n:"Inn & Café Wachtler's Rum",d:"1 h",m:60,k:"cafe flat",t:["Fluss","Bäckerei-Café"],p:"Flach Richtung Rum zum Bäckerei-Café, zurück am Inn. Di geschlossen.",w:[[47.2731359,11.449,"Café Wachtler's"]]},
+ {n:"Bauernhof-Frühstück Müssiggang (nur Sa)",d:"1 h",m:60,k:"cafe",t:["Frühstück","Hofprodukte"],p:"Hinüber nach Mühlau zum Bauernhof mit Frühstück aus eigener Herstellung. Nur samstags 9–12 Uhr.",w:[[47.2853607,11.4091889,"Hof Müssiggang"]]},
+ {n:"Baggersee Rossau",d:"1 h 15",m:75,k:"flat",t:["See"],p:"Über den Inn zum Baggersee, Runde um den See und zurück. Ebener Weg.",w:[[47.2660166,11.4472305,"Baggersee"]]},
+ {n:"Waldkreuzung 7-Wege",d:"1 h 15",m:75,k:"natur",t:["Wald","ca. 250 Hm"],p:"Durch den Wald oberhalb von Rum zur Wegkreuzung „7-Wege“, einem Knotenpunkt für Almwege. Rückweg über den Rechenhofweg.",w:[[47.2962023,11.4361701,"7-Wege"],[47.294903,11.4313195,"Rechenhof"]]},
+ {n:"Mühlauer Klamm",d:"1 h 30",m:90,k:"natur",t:["Schlucht","Wasserfälle","steil"],p:"Durch die Bachschlucht mit kleinen Wasserfällen hinauf zur Mühlauer Aussicht. Stellenweise steil.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"],[47.2923671,11.4161488,"Mühlauer Aussicht"]]},
+ {n:"Alpenzoo & Inn",d:"1 h 30",m:90,k:"",t:["Hangweg","Fluss"],p:"Über den Hangweg durch Mühlau zum Alpenzoo (Zoo optional, täglich 9–17 Uhr), zurück flach am Inn.",w:[[47.281176,11.3979883,"Alpenzoo"],[47.2802623,11.4049311,"Mühlauer Brücke"]]},
+ {n:"Hangweg & Forum Café Rum",d:"1 h 30",m:90,k:"cafe",t:["Hangweg","Torte"],p:"Am Waldrand entlang über das Canisiusbrünnl nach Rum ins Forum Café (Torten, Aussicht), zurück durch den Ort. Di geschlossen.",w:[[47.2901387,11.4424654,"Canisiusbrünnl"],[47.2873006,11.4588754,"Forum Café"]]},
+ {n:"Rechenhof & Canisiusbrünnl",d:"1 h 45",m:105,k:"natur rest",t:["Wald","ruhig"],p:"Ruhige Waldrunde: hinauf zum Rechenhof, am Hang nach Osten zum Canisiusbrünnl, dann hinunter.",w:[[47.294903,11.4313195,"Rechenhof"],[47.2901387,11.4424654,"Canisiusbrünnl"]]},
+ {n:"Klamm & Lawinendamm",d:"1 h 45",m:105,k:"natur",t:["Schlucht","steil","Aussicht"],p:"Durch die Mühlauer Klamm weiter hinauf zum großen Lawinendamm, über die Mühlauer Aussicht zurück.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"],[47.2945007,11.4150454,"Lawinendamm"],[47.2923671,11.4161488,"Mühlauer Aussicht"]]},
+ {n:"Hofgarten & Schloss Büchsenhausen",d:"1 h 45",m:105,k:"flat",t:["Park","Fluss"],p:"Am Inn entlang in den Hofgarten, über den Inn zurück an Schloss Büchsenhausen vorbei und durch Mühlau zurück. Mehr Park als Wildnis.",w:[[47.2802623,11.4049311,"Mühlauer Brücke"],[47.2710082,11.3969791,"Hofgarten"],[47.2758639,11.3932762,"Schloss Büchsenhausen"]]},
+ {n:"Große Waldrunde",d:"2 h",m:120,k:"natur rest cafe",t:["Wald","3 Einkehrmöglichkeiten"],p:"Die naturreichste Runde ohne Gipfelanspruch: Arzler Schießstand, durch den Wald zum Rechenhof und zur Kreuzung 7-Wege, am Hang zum Canisiusbrünnl und hinunter.",w:[[47.2894614,11.4272342,"Arzler Schießstand"],[47.294903,11.4313195,"Rechenhof"],[47.2962023,11.4361701,"7-Wege"],[47.2901387,11.4424654,"Canisiusbrünnl"]]},
+ {n:"Arzler Alm",d:"2 h",m:120,k:"natur rest",t:["Alm","ca. 450 Hm"],p:"Durch die Mühlauer Klamm hinauf zur Arzler Alm (1067 m). Abkürzung zurück: zur Hungerburg (ca. 35 min) und mit Bahn oder Bus J ins Tal.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"],[47.2965694,11.4031633,"Arzler Alm"]]},
+ {n:"Schlossruine & Romedikirchl Thaur",d:"2 h",m:120,k:"rest",t:["Ruine","Aussicht"],p:"Am Hangfuß über Rum nach Thaur, zuletzt steil hinauf zur Ruine und zum Romedikirchl. Romediwirt Mi–So, Mo/Di zu.",w:[[47.3011782,11.4659872,"Schlossruine Thaur"],[47.3011468,11.4682227,"Romedikirchl"]]},
+ {n:"Thaur Dorf & Konditorei Schreiner",d:"2 h",m:120,k:"cafe",t:["Dorf","Konditorei"],p:"Am Hangfuß entlang nach Thaur zur Konditorei Schreiner (bekannt für Torten). Geöffnet Mi/Do ab 16, Fr ab 11, Sa/So ab 9 Uhr, Mo/Di zu.",w:[[47.2949974,11.4724352,"Konditorei Schreiner"]]},
+ {n:"Kaffee bei Ruetz & Inn",d:"45 min",m:45,k:"cafe flat",t:["Bäckerei-Café","Fluss"],p:"Kurz hinunter zum Bäcker Ruetz in Arzl, danach eine kleine Schleife am Inn. Täglich ab 6 Uhr geöffnet.",w:[[47.2772712,11.431919,"Bäcker Ruetz"],[47.276,11.428,"Inn"]]},
+ {n:"Kalvarienberg & Bäcker Ruetz",d:"50 min",m:50,k:"cafe",t:["Aussicht","Kaffee"],p:"Erst hinauf zum Kalvarienberg mit Stadtblick, dann hinunter zum Bäcker Ruetz auf einen Kaffee.",w:[[47.2831507,11.4345159,"Kalvarienberg"],[47.2772712,11.431919,"Bäcker Ruetz"]]},
+ {n:"Mühlauer Kirche & Gasthof Koreth",d:"45 min",m:45,k:"rest",t:["Dorfkern","Kirche"],p:"Am Hangfuß nach Mühlau zur Pfarrkirche (schöner Blick von oben) und zum Gasthof am Hauptplatz.",w:[[47.2842169,11.4130767,"Pfarrkirche Mühlau"],[47.2833359,11.4123348,"Gasthof Koreth"]]},
+ {n:"Mühlauer Hangweg",d:"1 h 15",m:75,k:"natur",t:["Hang","Bauernhof","Bach"],p:"Über die Mühlauer Pfarrkirche und am Bauernhof Müssiggang vorbei zum Eingang der Klamm, dann am Waldrand zurück.",w:[[47.2842169,11.4130767,"Pfarrkirche Mühlau"],[47.2853607,11.4091889,"Hof Müssiggang"],[47.2901626,11.4156727,"Mühlauer Klamm"]]},
+ {n:"Rum Dorf & Forum Café",d:"1 h 15",m:75,k:"cafe",t:["Dorf","Torte"],p:"Durch die Felder und alten Höfe nach Rum zur Pfarrkirche St. Georg und ins Forum Café. Di geschlossen.",w:[[47.2868717,11.4602931,"Pfarrkirche Rum"],[47.2873006,11.4588754,"Forum Café"]]},
+ {n:"Klamm & Arzler Schießstand",d:"1 h 15",m:75,k:"natur cafe rest",t:["Schlucht","Terrasse"],p:"Durch die Klamm hinauf zur Mühlauer Aussicht, am Waldrand nach Osten zum Schießstand und hinunter zum Start.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"],[47.2923671,11.4161488,"Mühlauer Aussicht"],[47.2894614,11.4272342,"Arzler Schießstand"]]},
+ {n:"Klamm & Rechenhof",d:"1 h 30",m:90,k:"natur rest",t:["Schlucht","Wald"],p:"Durch die Klamm zur Mühlauer Aussicht, auf dem Waldweg hinüber zum Rechenhof und hinunter.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"],[47.2923671,11.4161488,"Mühlauer Aussicht"],[47.294903,11.4313195,"Rechenhof"]]},
+ {n:"7-Wege & Canisiusbrünnl",d:"1 h 30",m:90,k:"natur rest",t:["Wald","ca. 250 Hm"],p:"Direkt in den Wald zur Kreuzung 7-Wege, dann am Hang hinüber zum Canisiusbrünnl und hinunter.",w:[[47.2962023,11.4361701,"7-Wege"],[47.2901387,11.4424654,"Canisiusbrünnl"]]},
+ {n:"Saggen & Café Konditorei",d:"1 h 30",m:90,k:"cafe flat",t:["Fluss","Kaffeehaus"],p:"Am Inn entlang zur Mühlauer Brücke, hinüber in den Saggen ins Wiener Kaffeehaus am Claudiaplatz, zurück über die Sillmündung. Mo geschlossen.",w:[[47.2802623,11.4049311,"Mühlauer Brücke"],[47.275415,11.4055496,"Café Konditorei"],[47.2788132,11.415724,"Sillmündung"]]},
+ {n:"Hangweg nach Rum, zurück am Inn",d:"1 h 45",m:105,k:"cafe rest",t:["Hang","Fluss"],p:"Oben am Waldrand zum Canisiusbrünnl, hinunter nach Rum zur Kirche, durch Neu-Rum zum Café Wachtler's und flach am Inn zurück.",w:[[47.2901387,11.4424654,"Canisiusbrünnl"],[47.2868717,11.4602931,"Pfarrkirche Rum"],[47.2731359,11.449,"Café Wachtler's"]]},
+ {n:"Arzler Alm → Hungerburg (Bahn zurück)",d:"1 h 45",m:105,k:"natur rest",o:1,t:["Alm","einfache Strecke"],p:"Durch die Klamm zur Arzler Alm, dann hinüber zur Hungerburg und mit der Hungerburgbahn oder Bus J zurück. Nur Hinweg zu Fuß.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"],[47.2965694,11.4031633,"Arzler Alm"],[47.2862157,11.39947,"Hungerburg"]]},
+ {n:"Alpenzoo über die Mühlauer Aussicht",d:"2 h",m:120,k:"natur",t:["Hangweg","Aussicht"],p:"Durch die Klamm zur Mühlauer Aussicht, oben am Hang hinüber zum Alpenzoo, hinunter zum Inn und flach zurück.",w:[[47.2901626,11.4156727,"Mühlauer Klamm"],[47.2923671,11.4161488,"Mühlauer Aussicht"],[47.281176,11.3979883,"Alpenzoo"],[47.2802623,11.4049311,"Mühlauer Brücke"]]},
+ {n:"Thaur über Rum: Ruine & Forum Café",d:"2 h",m:120,k:"cafe rest",t:["Ruine","Dorf"],p:"Durch Rum nach Thaur hinauf zur Ruine und zum Romediwirt, zurück über Rum mit Kaffeepause im Forum Café.",w:[[47.2868717,11.4602931,"Pfarrkirche Rum"],[47.3011782,11.4659872,"Schlossruine Thaur"],[47.2873006,11.4588754,"Forum Café"]]},
+ {n:"Rumer Alm (Bonus, länger)",d:"2 h 30–3 h",m:165,k:"natur rest",t:["Alm","ca. 620 Hm"],p:"Über die Waldkreuzung 7-Wege hinauf zur Rumer Alm (ca. 1240 m). Länger als 2 h, aber die schönste Almrunde ab Arzl. Mi Ruhetag.",w:[[47.2962023,11.4361701,"7-Wege"],[47.3029144,11.4213304,"Rumer Alm"]]},
+ {n:"Thaurer Alm (Bonus, Tagestour)",d:"3 h 30+",m:210,k:"natur rest",t:["Alm","ca. 840 Hm"],p:"Über 7-Wege und den Wald hinauf zur Thaurer Alm (ca. 1460 m) mit Blick ins Inntal. Weit über 2 Stunden, eher für einen freien Tag. Im Winter Wegzustand prüfen.",w:[[47.2962023,11.4361701,"7-Wege"],[47.313733,11.4517152,"Thaurer Alm"]]}
+];
+R.sort((a,b)=>a.m-b.m);R.forEach((r,i)=>{r.c='hsl('+Math.round(i*137.5%360)+' 55% 42%)';r.g=r.m<=60?'short':r.m<=90?'mid':'long';
+ const map={cafe:'Café',rest:'Restaurant',natur:'viel Natur',flat:'flach'};r.t=r.k.split(' ').filter(Boolean).map(x=>map[x]).concat(r.t);});
+const B={la0:47.262,la1:47.317,lo0:11.392,lo1:11.474},W=1000,H=720,K=Math.cos(47.28*Math.PI/180);
+const sx=(W-60)/((B.lo1-B.lo0)*K),sy=(H-60)/(B.la1-B.la0),s=Math.min(sx,sy);
+const X=lo=>30+(lo-B.lo0)*K*s, Y=la=>30+(B.la1-la)*s;
+const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+// Hang (Nordkette) Andeutung
+el('rect',{x:0,y:0,width:W,height:Y(47.288),fill:v('--accent'),opacity:.07});
+el('text',{x:W-20,y:28,'text-anchor':'end','font-size':20,fill:v('--mute')}).textContent='▲ Nordkette (bergauf)';
+// Inn, grob
+const inn=[[47.2835,11.392],[47.2803,11.405],[47.2788,11.4157],[47.276,11.428],[47.2715,11.44],[47.268,11.456],[47.2655,11.474]];
+el('polyline',{points:inn.map(q=>X(q[1])+','+Y(q[0])).join(' '),fill:'none',stroke:v('--water'),'stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'});
+el('text',{x:X(11.462),y:Y(47.2665)+34,'font-size':20,fill:v('--mute'),'font-style':'italic'}).textContent='Inn';
+const g=el('g',{});
+const lines=R.map((r,i)=>{
+  const pts=r.o?[HOME,...r.w]:[HOME,...r.w,HOME];
+  const pl=el('polyline',{points:pts.map(q=>X(q[1])+','+Y(q[0])).join(' '),fill:'none',stroke:r.c,'stroke-width':5,'stroke-linejoin':'round','stroke-dasharray':'2 0',opacity:.85,style:'cursor:pointer'},g);
+  pl.addEventListener('click',()=>pick(i,true));
+  r.w.forEach(q=>{
+    el('circle',{cx:X(q[1]),cy:Y(q[0]),r:8,fill:r.c,stroke:'#fff','stroke-width':2},g);
+  });
+  return pl;
+});
+const labels=el('g',{});
+const seen={};
+R.forEach(r=>r.w.forEach(q=>{if(seen[q[2]])return;seen[q[2]]=1;
+  const t=el('text',{x:X(q[1])+12,y:Y(q[0])-10,'font-size':17,fill:v('--ink'),'paint-order':'stroke',stroke:v('--card'),'stroke-width':4},labels);t.textContent=q[2];}));
+el('circle',{cx:X(HOME[1]),cy:Y(HOME[0]),r:13,fill:v('--ink'),stroke:'#fff','stroke-width':3});
+const ht=el('text',{x:X(HOME[1])+16,y:Y(HOME[0])+26,'font-size':18,'font-weight':700,fill:v('--ink'),'paint-order':'stroke',stroke:v('--card'),'stroke-width':4});ht.textContent='Start';
+
+
+// Öffnungszeiten (Google, Stand Dez. 2026). Index 0=Mo … 6=So, [auf,zu] als "HH:MM"; null = geschlossen
+const OH={
+ "Arzler Schießstand":[null,null,null,["11:00","22:00"],["11:00","22:00"],["11:00","22:00"],["11:00","16:00"]],
+ "Canisiusbrünnl":[null,null,["10:00","22:00"],["10:00","22:00"],["10:00","22:00"],["10:00","22:00"],["10:00","17:00"]],
+ "Café Wachtler's":[["06:00","18:00"],null,["06:00","18:00"],["06:00","18:00"],["06:00","18:00"],["06:00","18:00"],["07:00","17:00"]],
+ "Hof Müssiggang":[null,null,null,null,null,["09:00","12:00"],null],
+ "Forum Café":[["09:30","20:00"],null,["09:30","20:00"],["09:30","20:00"],["09:30","20:00"],["09:30","20:00"],["09:30","20:00"]],
+ "Romedikirchl":[null,null,["10:00","22:00"],["10:00","22:00"],["10:00","22:00"],["10:00","22:00"],["10:00","22:00"]],
+ "Konditorei Schreiner":[null,null,["16:00","24:00"],["16:00","24:00"],["11:00","24:00"],["09:00","24:00"],["09:00","20:00"]],
+ "Rumer Alm":[["09:00","19:00"],["09:00","19:00"],null,["09:00","19:00"],["09:00","19:00"],["09:00","19:00"],["09:00","19:00"]],
+ "Bäcker Ruetz":[["06:00","18:00"],["06:00","18:00"],["06:00","18:00"],["06:00","18:00"],["06:00","18:00"],["06:00","18:00"],["06:00","17:00"]],
+ "Café Konditorei":[null,["09:00","19:00"],["09:00","19:00"],["09:00","19:00"],["09:00","19:00"],["09:00","19:00"],["09:00","19:00"]],
+ "Thaurer Alm":"?",
+ "Gasthof Koreth":"?","Rechenhof":"?","Arzler Alm":"?"
+};
+const LBL={"Romedikirchl":"Romediwirt"};
+const toM=t=>{const[a,b]=t.split(':');return +a*60+ +b};
+function nowVienna(){const p=new Intl.DateTimeFormat('de-AT',{timeZone:'Europe/Vienna',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+ const o={};p.forEach(x=>o[x.type]=x.value);const days=['Mo','Di','Mi','Do','Fr','Sa','So'];
+ return {d:days.indexOf(o.weekday.replace('.','').slice(0,2)),m:(+o.hour%24)*60+ +o.minute};}
+function status(name){const h=OH[name];if(h===undefined)return null;if(h==='?')return {open:false,txt:'Zeiten unbekannt, vorher anrufen',cls:'unk'};
+ const n=nowVienna(),t=h[n.d];
+ if(t&&n.m>=toM(t[0])&&n.m<toM(t[1]))return {open:true,txt:'jetzt geöffnet bis '+(t[1]==='24:00'?'24:00':t[1]),cls:'op'};
+ if(t&&n.m<toM(t[0]))return {open:false,txt:'öffnet heute um '+t[0],cls:'cl'};
+ return {open:false,txt:t?'heute schon geschlossen':'heute Ruhetag',cls:'cl'};}
+const gm=r=>{const h=HOME.join(',');const ws=r.o?r.w.slice(0,-1):r.w;const de=r.o?r.w[r.w.length-1].slice(0,2).join(','):h;const wp=ws.map(q=>q[0]+','+q[1]).join('|');
+  return 'https://www.google.com/maps/dir/?api=1&origin='+h+'&destination='+de+'&waypoints='+encodeURIComponent(wp)+'&travelmode=walking'};
+const list=document.getElementById('list');
+const cards=R.map((r,i)=>{const d=document.createElement('div');d.className='r';d.style.setProperty('--c',r.c);
+  d.innerHTML='<h2>'+r.n+'<span>'+r.d+'</span></h2><p>'+r.p+'</p><div class="tags">'+r.t.map(x=>'<i>'+x+'</i>').join('')+'</div><div class="st"></div><a href="'+gm(r)+'" target="_blank" rel="noopener">In Google Maps öffnen ↗</a>';
+  d.addEventListener('click',e=>{if(e.target.tagName!=='A')pick(i,false)});list.appendChild(d);return d});
+let sel=-1,dur='all';const kinds=new Set();
+const empty=document.createElement('div');empty.className='empty';empty.textContent='Keine Runde passt zu allen gewählten Filtern. Nimm einen Filter heraus.';list.appendChild(empty);
+function updStatus(){R.forEach((r,i)=>{r.open=false;r.hasE=false;r.unk=false;const box=cards[i].querySelector('.st');box.innerHTML='';if(!/cafe|rest/.test(r.k))return;
+  const seen=new Set();r.w.forEach(q=>{const nm=q[2];if(seen.has(nm))return;seen.add(nm);const s=status(nm);if(!s)return;
+   r.hasE=true;if(s.open)r.open=true;if(s.cls==='unk')r.unk=true;const e=document.createElement('span');e.className=s.cls;e.textContent=(LBL[nm]||nm)+': '+s.txt;box.appendChild(e);});});}
+function render(){let n=0;R.forEach((r,i)=>{const ks=r.k.split(' ');if(!(r.hasE&&!r.open&&!r.unk))ks.push('open');
+  const vis=(dur==='all'||r.g===dur)&&[...kinds].every(k=>ks.includes(k));if(vis)n++;
+  cards[i].style.display=vis?'':'none';cards[i].classList.toggle('sel',i===sel);
+  lines[i].style.display=vis?'':'none';
+  lines[i].setAttribute('opacity',sel<0?.85:(i===sel?1:.15));lines[i].setAttribute('stroke-width',i===sel?9:5);
+  if(i===sel)g.appendChild(lines[i]);});
+  empty.textContent=kinds.has('open')?'Bei allen passenden Runden hat die Einkehr gerade geschlossen. Nimm einen Filter heraus oder schau später nochmal.':'Keine Runde passt zu allen gewählten Filtern. Nimm einen Filter heraus.';
+  empty.style.display=n?'none':'';document.getElementById('count').textContent=n+' von '+R.length+' Runden';}
+function pick(i,scroll){sel=sel===i?-1:i;render();if(scroll&&sel>=0)cards[i].scrollIntoView({behavior:'smooth',block:'nearest'});}
+document.getElementById('fd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  dur=b.dataset.f;sel=-1;document.querySelectorAll('#fd button').forEach(x=>x.classList.toggle('on',x===b));render();});
+document.getElementById('fk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const k=b.dataset.k;kinds.has(k)?kinds.delete(k):kinds.add(k);b.classList.toggle('on',kinds.has(k));sel=-1;render();});
+updStatus();render();
+setInterval(()=>{updStatus();render();},60000);
+</script>
+</body>
+</html>
