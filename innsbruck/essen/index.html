@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essen gehen in Innsbruck</title>
+<meta name="robots" content="noindex">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8f1;--card:#fff;--ink:#2b2622;--mute:#7d7268;--line:#f1e4d6;--acc:#f0714f;--acc-soft:#ffe9df;--ok:#22955a;--ok-soft:#ddf5e6;--no:#a39a91;--no-soft:#f3eee9;--veg:#3f8a26;--sun:#ffd27a;--sky:#cfe9ff;--shadow:0 2px 0 rgba(140,90,50,.06),0 6px 18px rgba(140,90,50,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1916;--card:#28221e;--ink:#f6eee6;--mute:#b5a99d;--line:#3a322b;--acc:#ff8f6b;--acc-soft:#43291f;--ok:#6fd49b;--ok-soft:#1e3a2a;--no:#8f867c;--no-soft:#2f2925;--veg:#a6dd7a;--sun:#6b4f1c;--sky:#1f3446;--shadow:0 6px 18px rgba(0,0,0,.25)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,system-ui,sans-serif}
+h1,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="ibknav" aria-label="Innsbruck-Tools" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:8px 20px;font:500 13px/1.4 system-ui,sans-serif;background:#0E0F0C;color:#F2F3EF"><a href="../../#a-07" style="color:#F2F3EF;opacity:.75;text-decoration:none">&larr; juliawimmer.de</a><span aria-hidden="true" style="opacity:.4">|</span><a href="../../innsbruck/">Karte & Kalender</a><a href="../../innsbruck/essen/" aria-current="page">Essen gehen</a><a href="../../innsbruck/spazieren/">Spazierrunden</a></nav><style>.ibknav a{color:#F2F3EF;text-decoration:none}.ibknav a:hover{text-decoration:underline}.ibknav a[aria-current]{color:#ff5ca8;font-weight:700}</style>
+<style>
+.hero{background:linear-gradient(135deg,var(--sun),var(--acc-soft) 55%,var(--sky));}
+header{max-width:1100px;margin:0 auto;padding:30px 20px 24px;display:flex;gap:16px;align-items:center}
+.wave{font-size:44px;line-height:1;background:var(--card);border-radius:22px;width:72px;height:72px;display:grid;place-items:center;box-shadow:var(--shadow);flex:none}
+header h1{font-size:clamp(26px,4vw,38px);margin:0 0 2px}
+.sub{color:var(--ink);opacity:.8;margin:0}
+.sub b{font-weight:700}
+</style>
+<div class="hero"><header>
+  <div class="wave" aria-hidden="true">🍽️</div>
+  <div><h1>Worauf habt ihr heute Hunger?</h1>
+  <p class="sub">📍 Ab <b>Arzl</b> · Luftlinie · <span id="stand">Daten werden geladen…</span></p></div>
+</header></div>
+
+<style>
+.filters{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:2px dashed var(--line)}
+.fwrap{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);width:104px;flex:none}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+.chip:active{transform:scale(.95)}
+.chip:hover{border-color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--acc) 35%,transparent)}
+.chip .n{opacity:.6;font-size:12px;margin-left:3px}
+.search{flex:1;min-width:180px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit}
+.search:focus,select:focus{outline:none;border-color:var(--acc)}
+select{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-weight:600}
+.reset{background:var(--acc-soft);border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;border-radius:999px;padding:8px 14px}
+@media (max-width:640px){.lbl{width:100%}.filters{position:static}}
+</style>
+<section class="filters">
+  <div class="fwrap">
+    <div class="row"><input id="q" class="search" type="search" placeholder="🔎 Name, Straße oder Gericht suchen"><select id="sort"><option value="d">Nächste zuerst</option><option value="n">Name A–Z</option></select><button class="reset" id="reset">↺ Zurücksetzen</button></div>
+    <div class="row"><span class="lbl">🕒 Wann</span><span id="g-status"></span></div>
+    <div class="row"><span class="lbl">📍 Wie weit</span><span id="g-dist"></span></div>
+    <div class="row"><span class="lbl">🥦 Ernährung</span><span id="g-diet"></span></div>
+    <div class="row"><span class="lbl">😋 Lust auf</span><span id="g-cui" class="row"></span></div>
+  </div>
+</section>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:14px 20px 40px}
+.count{color:var(--mute);margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:var(--shadow);transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--acc-soft);flex:none}
+.hd{display:flex;gap:12px;align-items:center;min-width:0}
+.hd>div:not(.av){min-width:0;flex:1}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.name{font-size:17px;margin:0;overflow-wrap:anywhere;line-height:1.25}
+.km{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;font-weight:700;background:var(--sky);color:var(--ink);padding:2px 9px;border-radius:999px}
+.meta{color:var(--mute);font-size:13px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--acc-soft);color:var(--ink)}
+.tag.veg{background:var(--ok-soft);color:var(--veg);font-weight:600}
+.st{font-size:13px;font-weight:700;align-self:flex-start;padding:4px 11px;border-radius:999px}
+.st.open{color:var(--ok);background:var(--ok-soft)}.st.closed{color:var(--no);background:var(--no-soft)}.st.unk{color:var(--mute);background:var(--no-soft);font-weight:600}
+.oh{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.oh{display:none}.card.more .oh{display:block}
+.links{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.links a,.links button{color:var(--acc);text-decoration:none;font:inherit;font-weight:700;background:none;border:0;padding:4px 0;margin-right:8px;cursor:pointer}.links a:hover,.links button:hover{text-decoration:underline}
+.empty{padding:50px 20px;text-align:center;color:var(--mute);font-size:17px;grid-column:1/-1}
+.count{font-weight:700}
+footer{color:var(--mute);font-size:12px;max-width:1100px;margin:0 auto;padding:0 20px 30px}
+footer a{color:inherit}
+</style>
+<style>
+.mapcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin:4px 0 18px;position:relative}
+.map{position:relative;height:380px;overflow:hidden;cursor:grab;touch-action:none;background:#e8efe3}
+.map.drag{cursor:grabbing}
+.mapin{position:absolute;left:0;top:0;transform-origin:0 0}
+.mapin img{display:block;user-select:none;-webkit-user-drag:none;filter:saturate(.75) brightness(1.04)}
+.mapin svg{position:absolute;left:0;top:0;overflow:visible}
+.dot{fill:var(--acc);stroke:#fff;cursor:pointer;transition:r .12s}
+.dot.open{fill:#22955a}.dot.closed{fill:#b4aaa0}.dot.veg{fill:#6bbf3a}
+.dot.hl{stroke:#2b2622}
+.home{font-size:30px}
+.mapbtns{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.mapbtns button{width:38px;height:38px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font:700 18px Nunito,sans-serif;box-shadow:var(--shadow);cursor:pointer}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 16px;font-size:13px;color:var(--mute);border-top:1px dashed var(--line)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.pop{position:absolute;z-index:3;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;max-width:240px;font-size:13.5px;transform:translate(-50%,calc(-100% - 14px));pointer-events:auto}
+.pop b{font-family:Fredoka,sans-serif;font-size:15px;font-weight:600;display:block}
+.pop button{margin-top:6px;background:var(--acc-soft);color:var(--acc);border:0;border-radius:999px;padding:4px 10px;font:700 12.5px Nunito,sans-serif;cursor:pointer}
+.card.flash{outline:3px solid var(--acc);outline-offset:2px}
+@media (max-width:640px){.map{height:300px}}
+</style>
+<main>
+  <div class="mapcard">
+    <div class="map" id="map"><div class="mapin" id="mapin"><img id="mapimg" src="map.jpg" width="1684" height="1309" alt="Karte von Innsbruck"><svg id="dots" width="1684" height="1309" viewBox="0 0 1684 1309"></svg></div>
+      <div class="mapbtns"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zhome" aria-label="Karte zentrieren">⌖</button></div>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+    <div class="legend"><span><i style="background:#22955a"></i>jetzt offen</span><span><i style="background:#b4aaa0"></i>geschlossen</span><span><i style="background:var(--acc)"></i>Zeiten unbekannt</span><span>📍 Start Arzl</span><span>Ziehen zum Verschieben, Mausrad oder +/− zum Zoomen</span></div>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="list"></div>
+</main>
+<footer>Karte und Daten: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende (ODbL). Momentaufnahme, Stand siehe oben. Öffnungszeiten und Küche sind so gut wie die Einträge in OpenStreetMap, im Zweifel vorher anrufen. „Innenstadt“ = Stadtteile Innenstadt und Altstadt. Küche ohne OSM-Angabe wird teils aus dem Namen erraten.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js"></script>
+<script>
+const CUI=[
+ ["asia","🍜 Asiatisch",["asian","sushi","japanese","chinese","thai","ramen","vietnamese","korean","noodle","poke","dumpling"],/sushi|china|asia|thai|wok|ramen|pho|bao|dim sum|japan|korea/i],
+ ["ital","🍕 Italienisch & Pizza",["italian","pizza","pasta","italian_pizza"],/pizz|trattoria|ristorante|osteria|pasta/i],
+ ["span","🥘 Spanisch & Tapas",["spanish","tapas","latin_american"],/tapas|bodega/i],
+ ["ind","🍛 Indisch & Nepalesisch",["indian","nepalese","curry","pakistani","himalayan"],/india|indisch|nepal|himalaya|curry|masala|tandoor/i],
+ ["burg","🍔 Burger",["burger","american","diner"],/burger/i],
+ ["reg","🥨 Österreichisch & Regional",["regional","austrian","local","german","tyrolean"],/gasthof|gasthaus|wirt|stüberl|stube|alm|bräu/i],
+ ["kebab","🥙 Kebab & Orient",["kebab","turkish","arab","syrian","oriental","persian","afghan","moroccan","lebanese","gyros","falafel"],/kebab|döner|doner|kebap|falafel|orient/i],
+ ["med","🫒 Griechisch & Mediterran",["greek","mediterranean","balkan"],/greek|griech|taverna|gyros/i],
+ ["mex","🌮 Mexikanisch",["mexican","tex-mex","burrito"],/mexic|taco|burrito/i],
+ ["grill","🥩 Steak & Grill",["steak","steak_house","grill","barbecue","chicken"],/steak|grill|chicken/i],
+ ["bowl","🥗 Salate & Bowls",["salad","bowl","bowls","healthy"],/bowl|salad/i],
+ ["fine","🍷 Fine Dining",["fine_dining","french"],null],
+];
+const DIST=[["all","Alle"],["city","🏛️ Innenstadt"],["1","bis 1 km"],["2","bis 2 km"],["3","bis 3 km"]];
+const DE={pizza:"Pizza",regional:"Regional",burger:"Burger",italian:"Italienisch",kebab:"Kebab",asian:"Asiatisch",pasta:"Pasta",sushi:"Sushi",indian:"Indisch",japanese:"Japanisch",chinese:"Chinesisch",thai:"Thai",international:"International",nepalese:"Nepalesisch",arab:"Arabisch",turkish:"Türkisch",ramen:"Ramen",salad:"Salat",greek:"Griechisch",steak:"Steak",grill:"Grill",austrian:"Österreichisch",syrian:"Syrisch",mediterranean:"Mediterran",american:"Amerikanisch",sandwich:"Sandwich",oriental:"Orientalisch",persian:"Persisch",steak_house:"Steakhouse",mexican:"Mexikanisch",seafood:"Fisch",french:"Französisch",fine_dining:"Fine Dining",chicken:"Chicken",vietnamese:"Vietnamesisch",tapas:"Tapas",korean:"Koreanisch",afghan:"Afghanisch",moroccan:"Marokkanisch",balkan:"Balkan",german:"Deutsch",spanish:"Spanisch",curry:"Curry",noodle:"Nudeln",bowl:"Bowls",bowls:"Bowls",barbecue:"BBQ",gyros:"Gyros",fish:"Fisch",crepe:"Crêpes",coffee_shop:"Café",cake:"Kuchen",donut:"Donuts",potato:"Kartoffel",wrap:"Wraps",diner:"Diner",european:"Europäisch",ukrainian:"Ukrainisch",russian:"Russisch",jamaican:"Jamaikanisch",local:"Regional",italian_pizza:"Pizza"};
+const S={status:false,dist:"all",diet:null,cui:new Set(),q:"",sort:"d"};
+let ITEMS=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NOM={lat:47.268,lon:11.393,address:{country_code:"at",state:"Tirol"}};
+
+function catsOf(r){const s=new Set();for(const [k,,list,re] of CUI){if(r.c.some(c=>list.includes(c)))s.add(k);else if(!r.c.length&&re&&re.test(r.n))s.add(k)}return s}
+function status(r){
+  if(!r.oh)return{k:"unk",t:"Öffnungszeiten unbekannt"};
+  if(!window.opening_hours)return{k:"unk",t:"Status nicht verfügbar"};
+  try{const oh=new opening_hours(r.oh,NOM,{locale:"de"}),now=new Date(),it=oh.getIterator(now);
+    const open=it.getState(),unk=it.getUnknown(),nx=oh.getNextChange(now);
+    const hm=d=>d?d.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"}):"";
+    const day=d=>{if(!d)return"";const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const diff=(dd-t)/864e5;return diff===0?"":diff===1?"morgen ":d.toLocaleDateString("de-AT",{weekday:"short"})+" "};
+    if(unk)return{k:"unk",t:"Evtl. geöffnet"+(it.getComment()?" ("+it.getComment()+")":"")};
+    if(open)return{k:"open",o:1,t:"Jetzt geöffnet"+(nx?" · bis "+day(nx)+hm(nx):"")};
+    return{k:"closed",t:"Geschlossen"+(nx?" · öffnet "+day(nx)+hm(nx):"")};
+  }catch(e){return{k:"unk",t:"Öffnungszeiten nicht lesbar"}}
+}
+const isVegOnly=r=>r.v==="only"||r.vg==="only";
+const hasVeg=r=>isVegOnly(r)||["yes","limited"].includes(r.v)||["yes","limited"].includes(r.vg);
+const isCity=r=>/^(Innenstadt|Altstadt)$/.test(r.s);
+function passBase(r,skip){
+  if(skip!=="status"&&S.status&&!r._st.o)return false;
+  if(skip!=="dist"&&S.dist!=="all"){if(S.dist==="city"?!isCity(r):r.d>+S.dist)return false}
+  if(skip!=="diet"&&S.diet==="only"&&!isVegOnly(r))return false;
+  if(skip!=="diet"&&S.diet==="opt"&&!hasVeg(r))return false;
+  const cs=[...S.cui].filter(k=>k!=="_f");
+  if(skip!=="cui"&&cs.length&&!cs.some(k=>r._cat.has(k)))return false;
+  if(S.cui.has("_f")&&r.t!=="f")return false;
+  if(S.q){const q=S.q.toLowerCase();if(!(r.n+" "+r.a+" "+r.s+" "+r.c.join(" ")).toLowerCase().includes(q))return false}
+  return true;
+}
+function chip(label,pressed,n,on){const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed",pressed);b.innerHTML=esc(label)+(n!=null?`<span class="n">${n}</span>`:"");b.onclick=on;return b}
+function renderChips(){
+  const cnt=(skip,f)=>ITEMS.filter(r=>passBase(r,skip)&&f(r)).length;
+  const gs=$("g-status");gs.replaceChildren(chip("🟢 Jetzt geöffnet",S.status,cnt("status",r=>r._st.o),()=>{S.status=!S.status;update()}));
+  const gd=$("g-dist");gd.replaceChildren(...DIST.map(([k,l])=>chip(l,S.dist===k,k==="all"?null:cnt("dist",r=>k==="city"?isCity(r):r.d<=+k),()=>{S.dist=k;update()})));
+  const gv=$("g-diet");gv.replaceChildren(chip("🌱 Rein vegetarisch/vegan",S.diet==="only",cnt("diet",isVegOnly),()=>{S.diet=S.diet==="only"?null:"only";update()}),chip("🥦 Veggie-Optionen",S.diet==="opt",cnt("diet",hasVeg),()=>{S.diet=S.diet==="opt"?null:"opt";update()}));
+  const gc=$("g-cui");gc.replaceChildren(...CUI.map(([k,l])=>chip(l,S.cui.has(k),cnt("cui",r=>r._cat.has(k)),()=>{S.cui.has(k)?S.cui.delete(k):S.cui.add(k);update()})),chip("🥡 Nur Imbiss",S.cui.has("_f"),null,()=>{S.cui.has("_f")?S.cui.delete("_f"):S.cui.add("_f");update()}));
+}
+const EMO={asia:"🍜",ital:"🍕",span:"🥘",ind:"🍛",burg:"🍔",reg:"🥨",kebab:"🥙",med:"🫒",mex:"🌮",grill:"🥩",bowl:"🥗",fine:"🍷"};
+function emo(r){if(isVegOnly(r))return"🌱";for(const k in EMO)if(r._cat.has(k))return EMO[k];return r.t==="f"?"🥡":"🍽️"}
+function card(r){
+  const tags=r.c.map(c=>DE[c]||c.replace(/_/g," ")).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);
+  const veg=isVegOnly(r)?'<span class="tag veg">🌱 rein vegetarisch</span>':hasVeg(r)?'<span class="tag veg">🥦 Veggie-Optionen</span>':"";
+  const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.n+" "+(r.a||"")+" Innsbruck");
+  const osm="https://www.openstreetmap.org/"+({n:"node",w:"way",r:"relation"}[r.id[0]])+"/"+r.id.slice(1);
+  const web=r.w&&/^https?:/.test(r.w)?`<a href="${esc(r.w)}">Website</a>`:"";
+  return `<article class="card" id="c-${r.id}" data-id="${r.id}"><div class="hd"><div class="av" aria-hidden="true">${emo(r)}</div><div><div class="top"><h3 class="name">${esc(r.n)}</h3><span class="km">${r.d.toFixed(1).replace(".",",")} km</span></div>
+  <div class="meta">${esc([r.t==="f"?"Imbiss":"Restaurant",r.a,r.s].filter(Boolean).join(" · "))}</div></div></div>
+  <div class="tags">${veg}${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+  <div class="st ${r._st.k}">${esc(r._st.t)}</div>${r.oh?`<div class="oh">${esc(r.oh)}</div>`:""}
+  <div class="links">${r.oh?'<button type="button" class="more-btn">Zeiten</button>':""}<button type="button" class="onmap">Auf Karte</button><a href="${gm}">Route ↗</a>${web}<a href="${osm}">OSM</a></div></article>`;
+}
+function update(){
+  ITEMS.forEach(r=>{r._st=status(r)});
+  const list=ITEMS.filter(r=>passBase(r));
+  list.sort(S.sort==="n"?(a,b)=>a.n.localeCompare(b.n,"de"):(a,b)=>a.d-b.d);
+  $("count").textContent=list.length?`${list.length} Lokale gefunden 🎉`:"";
+  $("list").innerHTML=list.length?list.map(card).join(""):'<div class="empty">🤷 Leider nichts dabei. Vielleicht einen Filter lockern?</div>';
+  renderChips();drawDots(list);
+  try{localStorage.setItem("ibk-food",JSON.stringify({...S,cui:[...S.cui]}))}catch(e){}
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest(".more-btn");if(b){const c=b.closest(".card");c.classList.toggle("more");b.textContent=c.classList.contains("more")?"Zeiten ausblenden":"Zeiten"}});
+// ---------- Karte ----------
+const MAP={z:14,ox:2229131,oy:1470064,w:1684,h:1309},HOME=[47.2815,11.4365];
+function xy(lat,lon){const n=256*2**MAP.z,s=Math.sin(lat*Math.PI/180);return[(lon+180)/360*n-MAP.ox,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n-MAP.oy]}
+const V={s:1,x:0,y:0};let BYID={};
+const mapEl=$("map"),inEl=$("mapin"),svg=$("dots"),pop=$("pop");
+function minS(){return Math.max(mapEl.clientWidth/MAP.w,mapEl.clientHeight/MAP.h)}
+function clampV(){const cw=mapEl.clientWidth,ch=mapEl.clientHeight;V.s=Math.min(3,Math.max(minS(),V.s));V.x=Math.min(0,Math.max(cw-MAP.w*V.s,V.x));V.y=Math.min(0,Math.max(ch-MAP.h*V.s,V.y))}
+function applyV(){clampV();inEl.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`;const r=(6/V.s).toFixed(2),sw=(1.6/V.s).toFixed(2);svg.querySelectorAll(".dot").forEach(c=>{c.setAttribute("r",c.classList.contains("hl")?r*1.8:r);c.setAttribute("stroke-width",sw)});const h=svg.querySelector(".home");if(h)h.setAttribute("font-size",(30/V.s).toFixed(1));placePop()}
+function zoomAt(f,cx,cy){const ns=Math.min(3,Math.max(minS(),V.s*f));V.x=cx-(cx-V.x)*ns/V.s;V.y=cy-(cy-V.y)*ns/V.s;V.s=ns;applyV()}
+function centerOn(lat,lon,s){const[x,y]=xy(lat,lon);if(s)V.s=s;V.x=mapEl.clientWidth/2-x*V.s;V.y=mapEl.clientHeight/2-y*V.s;applyV()}
+let popId=null;
+function drawDots(list){
+  BYID={};const pts=list.filter(r=>{const[x,y]=xy(r.la,r.lo);return x>=0&&y>=0&&x<=MAP.w&&y<=MAP.h});
+  const order={closed:0,unk:1,open:2};pts.sort((a,b)=>order[a._st.k]-order[b._st.k]);
+  const [hx,hy]=xy(...HOME);
+  svg.innerHTML=pts.map(r=>{BYID[r.id]=r;const[x,y]=xy(r.la,r.lo);return`<circle class="dot ${r._st.k}" data-id="${r.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"><title>${esc(r.n)}</title></circle>`}).join("")+`<text class="home" x="${hx}" y="${hy}" text-anchor="middle" dominant-baseline="central">📍</text>`;
+  if(popId&&!BYID[popId])hidePop();applyV();
+}
+function showPop(id){const r=BYID[id];if(!r)return;popId=id;svg.querySelectorAll(".dot.hl").forEach(c=>c.classList.remove("hl"));const c=svg.querySelector(`[data-id="${id}"]`);if(c){c.classList.add("hl");svg.appendChild(c)}
+  pop.innerHTML=`<b>${esc(emo(r)+" "+r.n)}</b>${esc(r._st.t)} · ${r.d.toFixed(1).replace(".",",")} km<br><button type="button" id="tocard">In der Liste zeigen ↓</button>`;pop.hidden=false;
+  $("tocard").textContent="In der Liste zeigen ↓";$("tocard").onclick=()=>{const el=$("c-"+id);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}};applyV()}
+function hidePop(){popId=null;pop.hidden=true;svg.querySelectorAll(".dot.hl").forEach(c=>c.classList.remove("hl"));applyV()}
+function placePop(){if(!popId||pop.hidden)return;const r=BYID[popId];if(!r)return;const[x,y]=xy(r.la,r.lo);pop.style.left=(V.x+x*V.s)+"px";pop.style.top=(V.y+y*V.s)+"px"}
+let drag=null,moved=false;
+mapEl.addEventListener("pointerdown",e=>{if(e.target.closest(".mapbtns,.pop"))return;drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};moved=false;mapEl.classList.add("drag");mapEl.setPointerCapture(e.pointerId)});
+mapEl.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;V.x=drag.vx+dx;V.y=drag.vy+dy;applyV()});
+mapEl.addEventListener("pointerup",e=>{mapEl.classList.remove("drag");const was=drag;drag=null;if(!was||moved)return;const el=document.elementFromPoint(e.clientX,e.clientY);const dot=el&&el.closest&&el.closest(".dot");dot?showPop(dot.dataset.id):hidePop()});
+mapEl.addEventListener("wheel",e=>{e.preventDefault();const b=mapEl.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-b.left,e.clientY-b.top)},{passive:false});
+$("zin").onclick=()=>zoomAt(1.4,mapEl.clientWidth/2,mapEl.clientHeight/2);
+$("zout").onclick=()=>zoomAt(1/1.4,mapEl.clientWidth/2,mapEl.clientHeight/2);
+$("zhome").onclick=()=>centerOn(47.2755,11.410,Math.max(minS(),.9));
+$("list").addEventListener("click",e=>{const b=e.target.closest(".onmap");if(!b)return;const id=b.closest(".card").dataset.id,r=BYID[id];if(!r)return;mapEl.scrollIntoView({behavior:"smooth",block:"center"});centerOn(r.la,r.lo,Math.max(V.s,1.4));showPop(id)});
+window.addEventListener("resize",applyV);
+$("q").oninput=e=>{S.q=e.target.value.trim();update()};
+$("sort").onchange=e=>{S.sort=e.target.value;update()};
+$("reset").onclick=()=>{Object.assign(S,{status:false,dist:"all",diet:null,cui:new Set(),q:""});$("q").value="";update()};
+try{const s=JSON.parse(localStorage.getItem("ibk-food")||"null");if(s){Object.assign(S,s,{cui:new Set(s.cui||[])});$("q").value=S.q||"";$("sort").value=S.sort||"d"}}catch(e){}
+fetch("data.json").then(r=>r.json()).then(d=>{
+  ITEMS=d.items;ITEMS.forEach(r=>r._cat=catsOf(r));
+  $("stand").textContent="Stand "+new Date(d.stand).toLocaleDateString("de-AT");
+  update();centerOn(47.2755,11.410,Math.max(minS(),.9));setInterval(update,60000);
+}).catch(()=>{$("stand").textContent="Daten konnten nicht geladen werden";});
+</script>
+</body>
+</html>
