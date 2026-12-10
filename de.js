@@ -44,7 +44,7 @@ window.JW_DE={
 "Description": "Beschreibung",
 "Feb – Aug 2027": "Feb. – Aug. 2027",
 "University certificates in GenAI & agentic AI, DBU": "Hochschulzertifikate GenAI & Agentic AI, DBU",
-"Planned": "Geplant",
+"Enrolled": "Eingeschrieben",
 "AI Operations package: GenAI Practitioner → Agentic AI Designer & Operations": "AI Operations Paket: GenAI Practitioner → Agentic AI Designer & Operations",
 "Two part-time CAS programs in one package, 12 ECTS each, at DBU Digital Business University of Applied Sciences. From how LLMs work and prompt engineering to RAG and multi-agent systems, then running them in production with n8n: error handling, human-in-the-loop, observability, CI/CD and protection against prompt injection. Ends with a deployable capstone project.": "Zwei berufsbegleitende CAS-Lehrgänge in einem Paket, je 12 ECTS, an der DBU Digital Business University of Applied Sciences. Von der Funktionsweise von LLMs und Prompt Engineering über RAG und Multi-Agenten-Systeme bis zum Betrieb in Produktion mit n8n: Fehlerbehandlung, Human-in-the-Loop, Observability, CI/CD und Schutz vor Prompt Injection. Zum Abschluss ein Capstone-Projekt, das sich deployen lässt.",
 "2018 – now": "2018 – heute",
