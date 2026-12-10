@@ -1469,7 +1469,7 @@ function setLang(l){
   Array.prototype.forEach.call(document.querySelectorAll('[data-de-src]'),function(e){trs.push({n:e,a:'src',v:e.getAttribute('src')});e.setAttribute('src',e.getAttribute('data-de-src'));});
 }
 function wantLang(l){if(l===LANG)return;if(l!=='de'||window.JW_DE){setLang(l);return;}
-  var sc=document.createElement('script');sc.src='de.js?v=42';sc.onload=function(){setLang('de');};document.head.appendChild(sc);}
+  var sc=document.createElement('script');sc.src='de.js?v=43';sc.onload=function(){setLang('de');};document.head.appendChild(sc);}
 Array.prototype.forEach.call(lgb,function(b){b.addEventListener('click',function(){wantLang(b.getAttribute('data-lang'));});});
 if(/[?&]lang=de\b/.test(location.search))wantLang('de');
 })();
