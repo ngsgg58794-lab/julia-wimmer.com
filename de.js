@@ -21,7 +21,7 @@ window.JW_DE={
 "Drive along my path and collect 22 facts about me.": "Fahr meinen Weg ab und sammle 22 Fakten über mich.",
 "Fig. 01 · Julia": "Abb. 01 · Julia",
 "Julia Wimmer, full length, in a black suit in front of a magenta background": "Julia Wimmer in ganzer Größe im schwarzen Anzug vor magentafarbenem Hintergrund",
-"Julia Wimmer, full length, in a black suit": "Julia Wimmer in ganzer Größe im schwarzen Anzug",
+"Julia Wimmer in a black suit, switching between three poses": "Julia Wimmer im schwarzen Anzug, wechselt zwischen drei Posen",
 "Fig. 02–05": "Abb. 02–05",
 "Off the clock": "Abseits vom Job",
 "Same black outfit, louder rooms": "Gleiches schwarzes Outfit, lautere Räume",
