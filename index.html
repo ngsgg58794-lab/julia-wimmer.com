@@ -729,6 +729,10 @@ html[lang="de"] .hv5{--ft:calc(var(--pt) + var(--fs,10vw)*.66)}
 .hv5 .hfig{position:absolute;z-index:2;top:var(--ft);left:50%;width:var(--fw);height:var(--fh);margin:0 0 0 calc(var(--fw)/-2);pointer-events:none}
 .hfp{height:100%;transform-origin:50% 92%;transform:perspective(1100px) rotateY(calc(var(--px,0)*9deg)) translate3d(calc(var(--px,0)*10px),0,0);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .hfp img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+/* poses (2026-12-15): three real photos, cut out the same way, hard cuts like a photo booth; JS switches .on */
+.hfp{position:relative}
+.hfp .hpo{position:absolute;inset:0;visibility:hidden}
+.hfp .hpo.on{visibility:visible}
 .hco{position:absolute;display:flex;align-items:center;gap:10px;color:var(--grey);white-space:nowrap}
 .hco i{position:relative;width:clamp(36px,5vw,96px);height:1px;background:var(--ink)}
 .hco-l{right:61%;top:24%}.hco-l i{transform-origin:100% 50%}
@@ -826,7 +830,7 @@ html[lang="de"] .hv5{--ft:calc(var(--pt) + var(--fs,10vw)*.66)}
 <div class="xh" aria-hidden="true"><i></i><i></i><span class="mono"></span></div>
 <h1><span class="htp"><span class="ln"><span class="lni" style="--l:0"><span class="t1">Hi, I&#8217;m</span> <span class="t2">Julia!</span></span></span></span> <span class="sr">Design, AI &amp; Digitalization, Project Management</span></h1>
 <figure class="hfig">
-<div class="hfp"><img src="img/portrait-cut.webp" alt="Julia Wimmer, full length, in a black suit" width="462" height="1252" fetchpriority="high"></div>
+<div class="hfp"><img class="hpo on" src="img/pose-17.webp" alt="Julia Wimmer in a black suit, switching between three poses" width="462" height="1252" fetchpriority="high"><img class="hpo" data-src="img/pose-08.webp" alt="" width="462" height="1252"><img class="hpo" data-src="img/pose-07.webp" alt="" width="462" height="1252"></div>
 <figcaption class="hco hco-l mono"><span>Fig. 01 · Julia</span><i></i></figcaption>
 <span class="hco hco-r mono" role="img" aria-label="Languages: German, English, Spanish"><i></i><span>DE / EN / ES</span></span>
 </figure>
@@ -1428,6 +1432,26 @@ function fitHero(){if(!hv)return;var h=hv.querySelector('h1'),l=h.querySelectorA
   hv.style.setProperty('--fs',fs.toFixed(1)+'px');hv.style.setProperty('--fs2',fs2.toFixed(1)+'px');}
 fitHero();addEventListener('resize',fitHero);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHero);
 relang.push(function(){requestAnimationFrame(fitHero);});
+/* hero poses: hard cuts between three real photos with a short flash, two rounds, then rest on the first.
+   Starts again when the hero comes back into view. Off with reduced motion (first pose only). */
+var hpo=hv?hv.querySelectorAll('.hpo'):[];
+if(hpo.length>1&&!reduce){
+  var hpi=0,hpn=0,hpt=0,hpv=false;
+  var hpLoad=function(){Array.prototype.forEach.call(hpo,function(i){if(i.dataset.src){i.src=i.dataset.src;i.removeAttribute('data-src');}});};
+  if(document.readyState==='complete')hpLoad();else addEventListener('load',hpLoad);
+  var hpShow=function(k){hpo[hpi].classList.remove('on');hpi=k;var el=hpo[hpi];el.classList.add('on');
+    if(el.animate)el.animate([{filter:'brightness(1.8) contrast(.85)'},{filter:'none'}],{duration:300,easing:'ease-out'});};
+  var hpStep=function(){hpt=0;if(!hpv||document.hidden)return;
+    var nx=(hpi+1)%hpo.length;
+    if(!hpo[nx].complete||!hpo[nx].naturalWidth){hpt=setTimeout(hpStep,300);return;}
+    hpShow(nx);if(nx===0)hpn++;
+    if(hpn<2)hpt=setTimeout(hpStep,1400);};
+  var hpStart=function(d){if(hpt)clearTimeout(hpt);hpn=0;hpt=setTimeout(hpStep,d);};
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){var v=es[0].isIntersecting;
+      if(v&&!hpv){hpv=true;hpStart(hpi===0?2600:1400);}else if(!v){hpv=false;if(hpt){clearTimeout(hpt);hpt=0;}}},{threshold:.35}).observe(hv);}
+  else{hpv=true;hpStart(2600);}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&hpv&&!hpt&&hpn<2)hpt=setTimeout(hpStep,1400);});
+}
 var prog=document.querySelector('.prog'),nav=document.querySelector('.nav'),navA=Array.prototype.slice.call(nav.querySelectorAll('a')),revEl=document.querySelector('.rev'),cur=null,tick=0;
 var secs=navA.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
 function scrollSync(){tick=0;
@@ -1500,7 +1524,7 @@ function setLang(l){
   Array.prototype.forEach.call(document.querySelectorAll('[data-de-src]'),function(e){trs.push({n:e,a:'src',v:e.getAttribute('src')});e.setAttribute('src',e.getAttribute('data-de-src'));});
 }
 function wantLang(l){if(l===LANG)return;if(l!=='de'||window.JW_DE){setLang(l);return;}
-  var sc=document.createElement('script');sc.src='de.js?v=44';sc.onload=function(){setLang('de');};document.head.appendChild(sc);}
+  var sc=document.createElement('script');sc.src='de.js?v=45';sc.onload=function(){setLang('de');};document.head.appendChild(sc);}
 Array.prototype.forEach.call(lgb,function(b){b.addEventListener('click',function(){wantLang(b.getAttribute('data-lang'));});});
 if(/[?&]lang=de\b/.test(location.search))wantLang('de');
 })();
