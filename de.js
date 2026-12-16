@@ -57,6 +57,7 @@ window.JW_DE={
 "Process & Systems Integrator, Audi AG": "Prozess- und Systemintegratorin, Audi AG",
 "IT Consultant, WK IT": "IT-Beraterin, WK IT",
 "B.A. Business Administration": "B.A. Betriebswirtschaft",
+"B.A. Business Administration (210 ECTS)": "B.A. Betriebswirtschaft (210\u00a0ECTS)",
 "Product Owner → UX Designer": "Product Owner → UX Designerin",
 "Click or tap a line for details": "Für Details eine Zeile antippen",
 "Connected mobility for OEMs and startups: in-car services, expert tools, mobility services. My responsibilities include client projects, pitches and presales, design systems, workflow definitions, IAM and AI team setup.": "Connected Mobility für OEMs und Startups: In-Car-Services, Expert Tools, Mobility Services. Zu meinen Aufgaben gehören Kundenprojekte, Pitches und Presales, Design Systems, Workflow-Definitionen, IAM und KI-Team-Setup.",
