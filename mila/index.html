@@ -51,7 +51,10 @@ h2{font-size:clamp(30px,6.5vw,46px)}
 #right{display:flex;gap:8px;align-items:center;flex:none}
 #stars.bump{animation:bump .3s}
 #mute{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
-#pop{pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.6),rgba(255,255,255,0) 70%)}
+#pop{background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,.25) 75%);cursor:pointer}
+#popok{margin-top:18px;opacity:0;transform:scale(.8);transition:opacity .3s,transform .3s;pointer-events:none}
+#pop.ready #popok{opacity:1;transform:none;pointer-events:auto;animation:nudge 1.6s ease-in-out .6s infinite}
+@keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 #pop .pol{width:min(60vw,260px,42vh);animation:popin .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes popin{from{transform:scale(.2) rotate(-25deg)}to{transform:scale(1) rotate(var(--r))}}
 #cake,#end{background:rgba(16,42,84,.3)}
@@ -105,6 +108,7 @@ h2{font-size:clamp(30px,6.5vw,46px)}
 <div id="pop" class="screen hide"><div class="in">
   <h2>Juhu!</h2>
   <div class="pol big" style="--r:3deg"><img id="popimg" alt=""><b id="popname"></b></div>
+  <div><button id="popok" class="btn">Weiter</button></div>
 </div></div>
 
 <div id="cake" class="screen hide"><div class="in">
@@ -201,10 +205,6 @@ function sched(){
 }
 const HB=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
 function happy(){if(!AC||muted)return;let tt=AC.currentTime+.15;for(const[m,l]of HB){bell(N(m+12),tt,l*.5*1.6,.16);note(N(m),tt,l*.5,'triangle',.05);tt+=l*.5;}}
-function say(s){
-  if(muted||!('speechSynthesis'in window))return;
-  try{const u=new SpeechSynthesisUtterance(s);u.lang='de-DE';const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;u.pitch=1.15;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
-}
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume();});
 
 /* ---------- Zeichen-Helfer ---------- */
@@ -266,13 +266,19 @@ function burst(x,y,n){for(let i=0;i<n;i++)conf.push({x,y,vx:(Math.random()-.5)*7
 
 function collect(o){
   got.add(o.p);const f=fam[o.p];
-  sfx('photo');setTimeout(()=>sfx('wuff'),420);say('Juhu! '+f.name);
+  sfx('photo');setTimeout(()=>sfx('wuff'),420);
   burst(o.x-camX,iy(o)-camY,50);
   const s=document.createElement('div');s.className='slot';const im=new Image();im.src=f.url;im.alt='';s.append(im);$('slots').prepend(s);
   $('cnum').textContent=got.size;
-  $('popimg').src=f.url;$('popname').textContent=f.name;$('pop').classList.remove('hide');
-  state='pop';
-  setTimeout(()=>{$('pop').classList.add('hide');if(state==='pop')state='ride';if(got.size===fam.length&&!finishX)startFinish();},1700);
+  $('popimg').src=f.url;$('popname').textContent=f.name;$('pop').classList.remove('hide','ready');
+  state='pop';popT=performance.now();
+  setTimeout(()=>{if(state==='pop')$('pop').classList.add('ready');},900);
+}
+let popT=0;
+function closePop(){
+  if(state!=='pop'||performance.now()-popT<1000)return;
+  $('pop').classList.add('hide');$('pop').classList.remove('ready');state='ride';sfx('jump');
+  if(got.size===fam.length&&!finishX)startFinish();
 }
 
 function update(dt){
@@ -530,7 +536,7 @@ function pol(p,r,big){const d=document.createElement('div');d.className='pol'+(b
 function show(id){for(const s of['loading','lock','start','pop','cake','end'])$(s).classList.toggle('hide',s!==id);}
 function ride(){
   audio();reset();state='ride';show(null);$('hud').classList.remove('hide');musicStart();
-  say((NAME?`Los geht's, ${NAME}!`:"Los geht's!")+(DOG?` ${DOG} rennt mit!`:''));setTimeout(()=>sfx('wuff'),300);
+setTimeout(()=>sfx('wuff'),300);
   if(!fam.length)startFinish();
 }
 let out=0;
@@ -547,9 +553,9 @@ function buildCake(){
 function blow(f){
   if(f.classList.contains('out'))return;
   f.classList.add('out');sfx('blow');out++;
-  if(out===5){setTimeout(()=>{say('Hurra!');rain=4;burst(W/2,H*.5,120);setTimeout(happy,700);setTimeout(showEnd,1700);},400);}
+  if(out===5){setTimeout(()=>{rain=4;burst(W/2,H*.5,120);setTimeout(happy,700);setTimeout(showEnd,1700);},400);}
 }
-function showCake(){state='cake';$('hud').classList.add('hide');buildCake();show('cake');say('Puste die Kerzen aus!');}
+function showCake(){state='cake';$('hud').classList.add('hide');buildCake();show('cake');}
 function showEnd(){
   state='end';show('end');
   $('endstars').textContent=stars===1?'Du hast 1 Stern gesammelt!':`Du hast ${stars} Sterne gesammelt!`;
@@ -580,9 +586,10 @@ function setup(){
   $('go').addEventListener('click',ride);
   $('again').addEventListener('click',ride);
   $('song').addEventListener('click',()=>{audio();happy();rain=2.5;});
-  $('mute').addEventListener('click',()=>{audio();muted=!muted;if(master)master.gain.value=muted?0:.8;if(muted&&'speechSynthesis'in window)speechSynthesis.cancel();$('wav').style.display=muted?'none':'';$('xx').style.display=muted?'':'none';$('mute').setAttribute('aria-label',muted?'Ton an':'Ton aus');});
+  $('mute').addEventListener('click',()=>{audio();muted=!muted;if(master)master.gain.value=muted?0:.8;$('wav').style.display=muted?'none':'';$('xx').style.display=muted?'':'none';$('mute').setAttribute('aria-label',muted?'Ton an':'Ton aus');});
+  $('pop').addEventListener('click',e=>{if(e.target.closest('#popok,.pol'))closePop();});
   addEventListener('pointerdown',e=>{if(e.target.closest('button,.flame'))return;if(state==='ride')jump();});
-  addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&state==='ride'){e.preventDefault();jump();}});
+  addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='Enter'){if(state==='ride'){e.preventDefault();jump();}else if(state==='pop'){e.preventDefault();closePop();}}});
   reset();state='start';show('start');
 }
 /* Daten: verschlüsselt in data.bin, Schlüssel nur im Link (#...) */
