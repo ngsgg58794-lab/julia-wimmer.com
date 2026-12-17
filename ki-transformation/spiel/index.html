@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Gipfel Lernspiel</title>
+<meta name="claude:search" content="Handy-Lernspiel zur KI-Transformation in acht Leveln, aufgebaut wie ein Bergaufstieg zum Gipfel. Pro Level beantwortet man Fragen mit drei Antworten, hat drei Leben, sammelt Punkte und Sterne und liest zu jeder Antwort eine kurze Erklärung. Themen sind KI-Grundlagen, Anwendungen, Daten, Strategie, Change, Ethik und Recht, Sicherheit und die KI-Verordnung. Auch: Quiz, Lernquiz, Wissensspiel, Microlearning.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F3EF,#0E0F0C);--panel:light-dark(#ffffff,#1a1c17);--ink:light-dark(#0E0F0C,#F2F3EF);
+--line:light-dark(#dcded6,#2e3129);--mag:#D6006F;--magsoft:light-dark(#fbe3ef,#3d0f25);
+--good:light-dark(#e3f3e6,#16301c);--goodink:light-dark(#165c2a,#b7f0c4);--bad:light-dark(#fde6e8,#3f1619);--badink:light-dark(#8f1720,#ffc2c6);
+--far:light-dark(#d9d7e0,#2a2533);--mid:light-dark(#b9b4c6,#3a3346);--near:light-dark(#0E0F0C,#55584F)}
+:root{--soft:light-dark(#55584F,#a9aca2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto;padding:14px 16px}
+header b{font:900 18px/1.1 Archivo,sans-serif}
+header b span{color:var(--mag)}
+.xp{display:flex;gap:14px;font-weight:700;font-size:15px}
+.xp span{display:flex;align-items:center;gap:5px}
+main{max-width:760px;margin:0 auto;padding:0 16px 40px}
+h1,h2{font:900 clamp(30px,7vw,46px)/1.05 Archivo,sans-serif;margin:0 0 10px}
+h2{font-size:clamp(24px,5vw,32px)}
+p{margin:0 0 12px}
+.muted{color:var(--soft);font-size:14px}
+.map{display:block;width:100%;height:auto;border-radius:22px;background:linear-gradient(var(--magsoft),var(--bg))}
+.map .st{cursor:pointer}
+.map .st:focus-visible circle.ring{stroke:#ffb703;stroke-width:5}
+.map text{font-family:Archivo,sans-serif}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border:0;border-radius:14px;background:var(--mag);color:#fff;font:700 17px Archivo,sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.list{display:grid;gap:8px;margin-top:18px;padding:0;list-style:none}
+.list button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:500 16px Archivo,sans-serif;text-align:left;cursor:pointer}
+.list button[disabled]{opacity:.5;cursor:default}
+.list i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:900}
+.list .done i{background:var(--mag);color:#fff}
+.list small{color:var(--soft);font-size:13px;display:block}
+.stars{color:var(--mag);letter-spacing:2px;font-size:18px;white-space:nowrap}
+.card{background:var(--panel);border-radius:22px;padding:20px clamp(16px,4vw,28px) 24px;box-shadow:0 8px 26px #0001}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.lvl{font-weight:900;font-size:15px}
+.hearts{font-size:22px;letter-spacing:3px;color:var(--mag)}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--mag);transition:width .3s}
+.q{font:700 clamp(19px,4.2vw,23px)/1.3 Archivo,sans-serif;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:500 16px/1.4 Archivo,sans-serif;text-align:left;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--mag)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:14px}
+.opt[disabled]{cursor:default;opacity:.5}
+.opt.ok{opacity:1;border-color:#1f8a4c;background:var(--good);color:var(--goodink)}
+.opt.no{opacity:1;border-color:var(--mag);background:var(--bad);color:var(--badink)}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px}
+.fb.g{background:var(--good);color:var(--goodink)}.fb.b{background:var(--bad);color:var(--badink)}
+.fb strong{display:block;font:900 18px Archivo,sans-serif;margin-bottom:2px}
+.combo{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:var(--mag);color:#fff;font-size:13px;font-weight:700}
+.big{font:900 clamp(56px,14vw,84px)/1 Archivo,sans-serif;color:var(--mag)}
+.res{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:4px 0 12px}
+.res .stars{font-size:30px}
+ul.rev{padding-left:20px;margin:6px 0 0}ul.rev li{margin-bottom:8px}
+footer{max-width:760px;margin:0 auto;padding:0 16px 28px;color:var(--soft);font-size:13px}
+footer a{color:inherit}
+@media (prefers-reduced-motion:no-preference){.fb{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}.pulse{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<header>
+  <b>KI-<span>Gipfel</span></b>
+  <div class="xp" aria-live="polite"><span title="Punkte" id="xp">0 P</span><span title="Sterne" id="st">0 ★</span></div>
+</header>
+<main id="app"><p>Lädt …</p></main>
+<footer>Fragen aus meinem <a href="../">Lernlog KI-Transformation</a> (IHK-Lehrgang, eigene Worte). Fortschritt bleibt nur in diesem Browser.</footer>
+<script>
+{
+const MODS = [{"s": "Grundlagen", "t": "Grundlagen der KI-Technologien", "q": [["Welche Art von KI gibt es heute?", ["Nur schwache KI", "Schwache und starke KI", "Bereits Superintelligenz"], "Alle heutigen Systeme sind auf bestimmte Aufgaben spezialisiert, auch große Sprachmodelle."], ["Was kennzeichnet unüberwachtes Lernen?", ["Die KI findet selbst Gruppen in Daten ohne Labels", "Die KI lernt aus Beispielen mit richtiger Antwort", "Die KI lernt über Belohnung und Strafe"], "Ohne Labels bildet die KI Cluster. Was sie bedeuten, entscheidet der Mensch."], ["Wofür steht das T in GPT?", ["Transformer", "Training", "Turing"], "Generative Pre-trained Transformer. Die Transformer-Architektur stammt von 2017."], ["Welches Ereignis gilt als Durchbruch für Deep Learning?", ["AlexNet gewinnt 2012 die Bilderkennung", "Deep Blue schlägt 1997 Kasparow", "ELIZA antwortet 1966 auf Text"], "AlexNet zeigte, was tiefe Netze auf Grafikkarten leisten. Deep Blue rechnete vor allem schnell."], ["Ein Händler will wissen, wer bald kündigt. Was passt am besten?", ["Maschinelles Lernen auf historischen Daten", "Generative KI", "Ein Bildgenerator"], "Eine Vorhersage aus strukturierten Daten ist der klassische ML-Fall."], ["Was leistet Backpropagation?", ["Sie verteilt den Fehler rückwärts und passt die Gewichte an", "Sie erzeugt neue Trainingsdaten", "Sie schützt das Netz vor Angriffen"], "Damit wurden Netze mit mehreren Schichten effizient trainierbar."], ["Warum kann KI im Recruiting diskriminieren?", ["Sie übernimmt Verzerrungen aus den Trainingsdaten", "Sie hat eigene Vorlieben", "Ihr fehlt Rechenleistung"], "Die KI lernt die Muster der Vergangenheit, auch die unfairen."], ["Welche Hürde trifft den Mittelstand typischerweise stärker als Konzerne?", ["Passende Daten und Finanzierung", "Zu kurze Entscheidungswege", "Zu viele eigene KI-Fachleute"], "Kurze Wege sind sogar ein Vorteil. Daten und Budget sind die Engpässe."], ["Wie startet man KI im Unternehmen am besten?", ["Klein, mit einem Pilot und schnellen Erfolgen", "Alles auf einmal umstellen", "Erst einführen, dann das Team informieren"], "Kleine Projekte schaffen Erfolgserlebnisse und Vertrauen."], ["Was ist multimodale KI?", ["KI, die Text, Bild und Ton verarbeiten und ausgeben kann", "KI, die mehrere Sprachen spricht", "KI, die auf mehreren Servern läuft"], "Multimodal heißt: mehrere Formate als Eingabe und Ausgabe."], ["Warum passen agile Methoden zu KI-Projekten?", ["Kurze Zyklen erlauben schnelle Reaktion auf neue Technik", "Sie brauchen keine Planung", "Sie machen Schulungen überflüssig"], "Agil heißt planen in kleinen Schritten, nicht ohne Plan."], ["Was ist bei strategischen Entscheidungen der beste Weg?", ["Menschliche Intuition plus datenbasierte KI-Analyse", "Nur Erfahrung", "Die KI entscheidet allein"], "Die Kombination nutzt beides und bleibt menschlich verantwortet."]]}, {"s": "Anwendungen", "t": "KI-Anwendungsgebiete im Unternehmen", "q": [["Welche Informationen kann ein Buchungsportal für Preisanpassungen nutzen?", ["Smartphone-Modell und IP-Adresse", "Den Gesichtsausdruck beim Anblick des Preises", "Die Kreditkartendaten vor der Buchung"], "Gerät und IP-Adresse sieht jede Website. Gesicht und Kreditkarte vor dem Bezahlen nicht."], ["Die Daten für eine KI sind durch Datenschutz eingeschränkt, etwa in der Medizin. Was tun?", ["Alternativen suchen: anonymisierte Daten oder datenschutzfreundliche Modelle", "Die KI trotzdem einführen", "Grundsätzlich auf KI verzichten"], "Datenschutz ist kein Grund zum Ignorieren und kein automatisches Aus. Es gibt Wege wie Anonymisierung oder Federated Learning."], ["Warum sind strategische Partnerschaften für KI-Projekte sinnvoll?", ["Sie bringen Zugang zu spezialisierter Forschung und aktuellem Wissen", "Sie garantieren den Erfolg", "Sie verhindern Wettbewerb"], "Partner bringen Wissen und teilen Aufwand. Eine Garantie gibt es nicht."], ["Was kommt zuerst, bevor man eine Partnerschaft eingeht?", ["Strategische Ziele und Anforderungen definieren", "Einen Dienstleister auswählen", "Fördermittel beantragen"], "Erst wissen, was man will. Dann den passenden Partner suchen."], ["„Ein KI-Ökosystem funktioniert nur mit großen Partnern wie Microsoft.“ Stimmt das?", ["Nein, auch Hochschulen, Verbände und kleinere Firmen bilden Ökosysteme", "Ja, nur Big Tech hat die Ressourcen", "Ja, sonst gibt es keine Fördermittel"], "Vielfältige Partner machen flexibler. Big Tech ist eine Option, keine Pflicht."], ["Was ist entscheidend für die Verbesserung einer KI-Lösung nach der Einführung?", ["Ständiges Monitoring und Anpassung bei Bedarf", "Eine einmalige Prüfung nach dem Start", "Nur reagieren, wenn sich jemand beschwert"], "KI muss laufend überwacht werden: Leistung, Entscheidungen, Nutzen."], ["Was ist laut Kurs der häufigste Grund für gescheiterte KI-Projekte?", ["Eine fehlende umfassende KI-Strategie", "Zu wenig Rechenleistung", "Zu viele gute Ideen"], "Kleine Insellösungen ohne Blick aufs Ganze bringen keine nachhaltige Wirkung."], ["Warum priorisiert man Ideen in der Konzeptphase?", ["Um die Ideen mit dem größten Nutzen auszuwählen", "Um alle gleichzeitig umzusetzen", "Um immer die billigste zuerst zu machen"], "Priorisieren heißt: Nutzen und Machbarkeit abwägen, nicht nur Kosten."], ["Ist der wirtschaftliche Nutzen das einzige Kriterium für KI-Anwendungen?", ["Nein, auch Akzeptanz, Datenverfügbarkeit und Ethik zählen", "Ja, der ROI entscheidet allein", "Ja, wenn die Kundschaft zustimmt"], "Ohne Akzeptanz oder Daten kommt auch der wirtschaftliche Nutzen nicht."], ["Was bedeutet das Disruptionspotenzial von KI?", ["Bestehende Geschäftsmodelle können überflüssig werden, neue entstehen", "KI-Systeme fallen häufig aus", "Preise sinken in allen Branchen"], "Disruption ist Chance und Gefahr zugleich."], ["Welches Risiko meint „Abhängigkeit“?", ["Ausfälle und ungewisse Zukunft von Cloud-Anbietern", "Dass Mitarbeitende zu viel am Handy sind", "Dass Daten zu genau werden"], "Wer auf ein Cloud-Modell setzt, hängt an dessen Verfügbarkeit und Zukunft."], ["Wo findest du KI-Projekte aus Deutschland als Inspiration?", ["Auf der KI-Landkarte der Plattform Lernende Systeme", "Im Handelsregister", "Beim Deutschen Wetterdienst"], "Die KI-Landkarte zeigt Projekte aus Forschung und Wirtschaft, filterbar nach Branche und Region."]]}, {"s": "Daten", "t": "Datenmanagement als Basis für KI", "q": [["Warum ist Datenmanagement für KI so wichtig?", ["Es macht große Datenmengen erfassbar, speicherbar und analysierbar, die Grundlage jeder KI", "Es hilft, Mitarbeitende zu überwachen", "Es spart vor allem Speicherplatz"], "KI-Modelle lernen aus Daten. Ohne Datenmanagement keine gute KI."], ["Wer entwickelt die Datenpipelines einer neuen Datenplattform?", ["Data Engineer", "Data Scientist", "Data Steward"], "Pipelines und Infrastruktur sind Aufgabe des Data Engineerings."], ["„Die deskriptive Analyse sagt die Zukunft voraus.“ Stimmt das?", ["Nein, sie beschreibt vorhandene Daten, etwa mit Mittelwert und Median", "Ja, aus historischen Trends", "Ja, mit Simulationen"], "Vorhersagen macht die prädiktive Analyse."], ["Was ist die Hauptschwierigkeit bei vielfältigen Datenquellen für KI?", ["Unterschiedliche Formate, lösbar durch Harmonisierung und Transformation", "Zu viele Daten, also kleinere Datensätze nehmen", "KI kann nur strukturierte Daten"], "Heterogene Daten müssen angeglichen werden, dann machen sie Modelle robuster."], ["Welche Maßnahme hilft laut Kurs, Risiken in der Lieferkette zu managen?", ["Eine agile Vertragsgestaltung", "Auf Sicherheitsbestände verzichten", "Nur einen einzigen Lieferanten nutzen"], "Flexible Verträge machen anpassungsfähig. Ein einziger Lieferant erhöht das Risiko."], ["Was sichert die DSGVO-Einhaltung dauerhaft am besten?", ["Eine Datenschutzrichtlinie mit laufendem Monitoring und Audits", "Eine einmalige Schulung", "Externe Beratung nur für die IT"], "Richtlinien wirken nur, wenn sie überprüft und durchgesetzt werden."], ["„Ethikrichtlinien für Daten betreffen vor allem die IT.“ Stimmt das?", ["Nein, sie gelten für alle Bereiche, die mit Daten arbeiten", "Ja, nur dort entstehen ethische Fragen", "Ja, andere Bereiche wissen schon, was richtig ist"], "Fairness, Transparenz und Verantwortung betreffen das ganze Unternehmen."], ["„Metadaten beschreiben nur den Inhalt von Dokumenten.“ Stimmt das?", ["Nein, sie sind Informationen über Daten, etwa Aufnahmedatum und Ort eines Fotos", "Ja, sie fassen den Inhalt zusammen", "Ja, sie sind eine Inhaltsangabe"], "Metadaten sind Hintergrundinformationen über die Daten selbst."], ["Wofür wird SQL hauptsächlich genutzt?", ["Daten abfragen, filtern, verknüpfen und verwalten", "Daten visualisieren und präsentieren", "Modelle trainieren"], "Visualisiert wird mit Tools wie Power BI oder Tableau."], ["Welcher Trend steigert die Effizienz der Datenverarbeitung?", ["KI in Datenplattformen automatisiert Aufbereitung und Bereinigung", "Mehr manuelle Aufbereitung", "Langsamere Verarbeitung gegen Fehler"], "Automatisierung und Edge Computing machen Daten schneller nutzbar."], ["Ein Dashboard kombiniert Verkaufsdaten und Prognosen. Welche zwei Rollen arbeiten zusammen?", ["Data Engineer und Data Scientist", "Data Analyst und Data Steward", "Data Steward und Data Engineer"], "Engineering sorgt für stabile Daten, Data Science für die Prognosen."], ["Was braucht eine transparente Data Governance?", ["Klare Rollen und Verantwortung, Kommunikation und Dokumentation", "Nur das Management hat Zugriff", "Eine KI trifft alle Datenentscheidungen"], "Governance heißt: Wer ist wofür verantwortlich, und alle wissen es."], ["Wie hilft Sentimentanalyse im Krisenmanagement?", ["Sie erkennt negative Stimmung in Social Media früh", "Sie zählt Kundenanfragen", "Sie ersetzt die Pressestelle"], "Wer Stimmung früh sieht, kann reagieren, bevor sich Kritik ausbreitet."], ["Welche Ebene im Eisbergmodell sollte man ansprechen, um Datenkultur zu verankern?", ["Werte und Normen", "Nur die Artefakte", "Die Grundannahmen direkt"], "Artefakte ändern allein wenig, Grundannahmen sind kaum erreichbar."]]}, {"s": "Strategie", "t": "KI-Projekte strategisch umsetzen", "q": [["Was sind User Stories?", ["Anforderungen aus Sicht der Endnutzenden", "Erfahrungsberichte aus alten Projekten", "Ein Meeting-Format mit der Kundschaft"], "Als Rolle möchte ich Ziel, damit Nutzen."], ["Wer entscheidet in agilen Teams, wie gearbeitet wird?", ["Das Team selbst, die Führung schafft den Rahmen", "Allein die Führungskraft", "Der Kunde"], "Agile Teams organisieren sich selbst."], ["Warum sind KI-Projekte nach der Stacey-Matrix meist komplex?", ["Die Technik ist oft unbekannt und es gibt häufig Änderungen", "Sie brauchen immer viele Leute", "Sie haben immer hohe Budgets"], "Unklares Was und unklares Wie: komplex, also agil."], ["Wie priorisiert man KI-Projekte sinnvoll?", ["Nach dem Nutzen für das Unternehmen, mit regelmäßiger Überprüfung", "Nach dem Innovationsgrad", "Nach dem, was in der Branche am meisten Aufmerksamkeit bekommt"], "Der Nutzen zählt, und die Reihenfolge wird immer wieder geprüft."], ["Sollen Stakeholder in die Risikoanalyse der Roadmap?", ["Ja, sie kennen ihr Fach und sehen Risiken, die dem Team entgehen", "Nein, das verunsichert sie", "Nein, das ist allein Sache der Projektleitung"], "Stakeholder erweitern den Blick auf Risiken."], ["Unklar, ob die Fähigkeiten im Haus reichen. Was zuerst?", ["Vorhandene Mitarbeitende gezielt fortbilden", "Nur noch externe Spezialisten einstellen", "Den Personalbedarf ignorieren"], "Der Kurs empfiehlt, zuerst das eigene Know-how auszubauen."], ["Wie plant man die Datenbeschaffung in einem agilen KI-Projekt?", ["In jedem Sprint prüfen und bei Bedarf anpassen", "Komplett vor dem ersten Sprint abschließen", "Spontan, wenn Daten fehlen"], "Daten sind laufend nötig, also gehören sie in jeden Sprint."], ["Welche Rolle spielen Cloud-Anbieter beim Skalieren?", ["Sie liefern Infrastruktur und Rechenleistung, die man selbst nicht hat", "Sie ersetzen skeptische Mitarbeitende", "Keine, man sollte nur eigene Server nutzen"], "Rechenleistung zumieten macht Skalierung erst möglich."], ["„Risikomanagement heißt, alle Risiken zu vermeiden.“ Stimmt das?", ["Nein: erkennen, bewerten, steuern und auch Chancen nutzen", "Ja, sonst scheitert das Projekt", "Ja, bei KI ganz besonders"], "Manche Risiken trägt man bewusst, positive Risiken nutzt man."], ["Wie hilft die SWOT-Analyse im Risikomanagement?", ["Interne Stärken nutzen, um externe Bedrohungen zu mindern", "Sie betrachtet nur interne Faktoren", "Sie behandelt nur technische Risiken"], "S und W sind intern, O und T extern. Beides zusammen ergibt Strategien."], ["Wie verhindert die Delphi-Methode Gruppendruck?", ["Durch Anonymität und mehrere Runden mit Rückmeldung", "Durch eine offene Diskussion aller Fachleute", "Durch eine einzige schnelle Umfrage"], "Niemand weiß, wer was geschätzt hat."], ["Wie gehst du mit Widerstand von Stakeholdern um?", ["Ursachen klären, informieren, einbinden und Vertrauen aufbauen", "Die Personen nicht mehr beteiligen", "Abwarten, bis es sich legt"], "Widerstand hat Gründe: Angst, Kränkung oder Werte."], ["Wie nutzt man PDCA, um die Genauigkeit eines Algorithmus zu verbessern?", ["Verbesserung planen, umsetzen, Ergebnis prüfen, übernehmen oder verwerfen", "Sofort einsetzen und Fehler sammeln", "Einmal testen und nur bei großen Problemen anpassen"], "Plan, Do, Check, Act, dann von vorn."], ["Wie hilft das Ishikawa-Diagramm?", ["Es sammelt systematisch Ursachen nach Mensch, Maschine, Methode, Umwelt und mehr", "Es zeigt automatisch die wahrscheinlichste Ursache", "Es betrachtet nur menschliche Fehler"], "Erst Ursachen sammeln, dann prüfen."], ["Mit welchem Werkzeug priorisiert man Ursachen?", ["Pareto: die wenigen Ursachen mit der größten Wirkung zuerst", "Ishikawa", "PDCA"], "Ishikawa sammelt, Pareto priorisiert."], ["Warum ist Risikomanagement bei KI besonders wichtig?", ["Neue Risiken wie Datenabhängigkeit und schneller technischer Wandel", "Es gibt nur technische Risiken", "Die Risiken sind besser kalkulierbar"], "Zu den üblichen Projektrisiken kommen ständig neue hinzu."]]}, {"s": "Kultur & Change", "t": "Kultur und Change bei KI", "q": [["Was ist laut Edgar Schein die sichtbare Spitze des Eisbergs?", ["Die Artefakte, etwa Büros und Kleidung", "Die Werte und Normen", "Die Grundannahmen"], "Werte liegen unter der Wasserlinie, Grundannahmen ganz unten."], ["Wie sollten Führungskräfte den Kulturwandel bei KI gestalten?", ["Als Vorbild: klare Ziele kommunizieren und zeigen, wie KI sinnvoll genutzt wird", "Sich zurückhalten und alles den Mitarbeitenden überlassen", "Nur strategisch planen und die Einbindung delegieren"], "Vorbild, Zielbild und Beteiligung gehören zusammen."], ["Welche Dimension im 3K-Modell steht für die rationale Einsicht?", ["Der Kopf", "Der Bauch", "Die Hand"], "Bauch steht für Gefühle, Hand für Fähigkeiten."], ["In welcher Tuckman-Phase werden Konflikte im Team ausgehandelt?", ["Storming", "Forming", "Performing"], "Nach dem Kennenlernen prallen die Interessen aufeinander."], ["Wie hilft interdisziplinäre Zusammenarbeit, KI langfristig zu verankern?", ["Sie bringt verschiedene Perspektiven ein und erhöht Akzeptanz und Mehrwert", "Das KI-Team kann isoliert arbeiten", "Sie verzögert alles durch Abstimmung"], "Fachbereiche, IT und Management gehören an den Tisch."], ["Sollen KI-Initiativen in die Unternehmensstrategie eingebunden sein?", ["Ja, damit die KI-Ziele auf die Geschäftsziele einzahlen", "Nein, getrennt geht es schneller", "Nein, das hemmt Innovation"], "Ohne strategischen Auftrag fehlt der Mehrwert fürs Geschäft."], ["Was zeichnet ein KI-fähiges Team aus?", ["Interdisziplinäre Mitglieder, die gut zusammenarbeiten und kommunizieren", "Nur technische Fachleute", "Nur gute Führungskräfte, keine Technik"], "Technik, Domäne, Ethik und Soft Skills gehören zusammen."], ["Was beschreibt das Modell von Schulz von Thun?", ["Jede Nachricht hat vier Seiten: Sachinhalt, Selbstkundgabe, Beziehung, Appell", "Kommunikation läuft nur auf der Sachebene", "Gute Kommunikation sorgt dafür, dass alle dieselbe Meinung haben"], "Es hilft, Missverständnisse zu verstehen, nicht Meinungen anzugleichen."], ["Wann können nach Glasl noch beide Seiten gewinnen?", ["Auf den ersten Stufen, etwa Verhärtung und Debatte", "Beim offenen Angriff", "Beim gemeinsamen Gang in den Abgrund"], "Stufen 1 bis 3 sind win-win."], ["Was leistet eine Touchpoint-Analyse?", ["Sie zeigt, wie die Kundschaft an jedem Berührungspunkt mit dem Produkt erlebt und wo man verbessern sollte", "Sie zeigt nur, welche internen Prozesse sich automatisieren lassen", "Sie hält Kundenfeedback aus der Entwicklung heraus"], "Der Blick von außen ergänzt die Prozessoptimierung von innen."], ["Wie bewirkt KI positive Veränderungen im Unternehmen?", ["Sie schafft Bewusstsein für den Wert der Technik und Offenheit für künftige Veränderungen", "Sie verbessert nur die Technik, ohne die Kultur zu berühren", "Sie spart Kosten, ohne Mitarbeitende einzubeziehen"], "Neue Artefakte wirken auf die Werte."], ["Was war das Ziel des KI-Tages der Stadtwerke?", ["Aufmerksamkeit schaffen und erste Trainings anbieten", "Den ganzen Betrieb sofort automatisieren", "Die gesamte Branche analysieren"], "Ein erster Fuß im Wasser."], ["Wie hilft das Belbin-Modell beim Teamaufbau?", ["Es ordnet Rollen in die Gruppen Denken, Mensch und Umsetzung", "Es findet technische Schwächen", "Es gibt allen dieselben Aufgaben"], "Ein gutes Team deckt alle drei Gruppen ab."], ["Sollte man Prozesse vor der KI-Automatisierung optimieren?", ["Ja, sonst automatisiert man unnötige Schritte", "Nein, die KI verbessert ineffiziente Abläufe von selbst", "Nein, das kostet nur Zeit"], "Erst aufräumen, dann automatisieren."], ["Was hilft gegen Widerstände aus Angst vor KI?", ["Klare Kommunikation und Beteiligungsformate", "Alle Prozesse automatisieren", "Kündigungen"], "Kopf und Bauch ansprechen: erklären und zuhören."]]}, {"s": "Ethik & Recht", "t": "Ethik und Recht bei KI", "q": [["Warum ist Transparenz bei KI wichtig?", ["Nutzer:innen verstehen das Risiko von Verzerrungen und können nach den Trainingsdaten fragen", "Sie erklärt jedes technische Detail", "Sie verhindert, dass KI eingesetzt wird"], "Nicht jedes Detail, aber genug, um Risiken einzuschätzen."], ["Warum gelten Kreditvergabe oder Prüfungsbewertung als Hochrisiko?", ["Sie treffen sensible Entscheidungen mit großer Wirkung auf das Leben von Menschen", "Sie funktionieren ganz ohne Menschen", "Sie nutzen keine persönlichen Daten"], "Es geht um Chancen und Freiheit der Betroffenen."], ["Brauchen Hochrisiko-Systeme etwa bei Grenzkontrollen eine besondere Überwachung?", ["Ja, sie müssen streng überwacht und die Risikominderung dokumentiert werden", "Nein, ausführliche Tests vorab reichen", "Nur wenn es Beschwerden gibt"], "Dokumentation und menschliche Aufsicht gehören zu den Pflichten."], ["Welche Pflicht hat ein Chatbot auf der Website nach dem AI Act?", ["Er muss erkennbar machen, dass man mit einer KI spricht", "Keine, er hat minimales Risiko", "Er braucht eine behördliche Zulassung"], "Transparenzpflicht seit August 2026. Der Kurs sagt hier noch: keine Auflagen."], ["Was droht, wenn sensible Firmendaten in ChatGPT landen?", ["Vertrauliches kann unbeabsichtigt an andere weitergegeben werden", "Nichts, externe KI speichert keine Daten", "Die Daten werden sofort gelöscht"], "Alternative: ein Open-Source-Modell auf dem eigenen Server."], ["Was unterscheidet Anonymisierung von Pseudonymisierung?", ["Anonyme Daten lassen sich keiner Person zuordnen, pseudonyme hängen an einer eindeutigen ID", "Pseudonyme Daten sind sicherer", "Es gibt keinen Unterschied"], "Pseudonyme Daten bleiben personenbezogen."], ["Warum ist Anonymisierung eine Herausforderung?", ["Mehrere Datenpunkte zusammen können eine Person verraten", "Anonyme Daten sind für KI wertlos", "Sie ist in der EU verboten"], "PLZ, Geburtsdatum und Geschlecht reichen oft."], ["Wie kann KI bei Versicherungen oder Krediten ungerecht werden?", ["Sie lernt aus historischen Daten, in denen Gruppen benachteiligt wurden", "Sie rechnet nur mit Technik und ignoriert alles Soziale", "Gar nicht, Algorithmen sind objektiv"], "Siehe die Proxy-Falle in 6.5."], ["Wie verhindern Unternehmen benachteiligende KI-Entscheidungen?", ["Mit Erklärbarkeit und Transparenz und indem sie regelmäßig auf Ungerechtigkeit prüfen", "Gar nicht, Bias lässt sich nicht beeinflussen", "Indem sie KI grundsätzlich meiden"], "Prüfen, messen, Mensch im Prozess."], ["Was antwortet eine KI auf die Frage nach ihren Vorurteilen?", ["Eine wahrscheinliche Antwort, ohne das Konzept Vorurteil zu verstehen", "Eine korrekte Selbstanalyse", "Gar nichts, sie wechselt das Thema"], "Sie sagt, sie sei neutral. Nachweislich falsch."], ["Warum ist Robustheit wichtig?", ["Sie macht Systeme zuverlässig und schwerer zu manipulieren", "Sie steigert die Rechenleistung", "Robuste Systeme brauchen keine Wartung mehr"], "Auch robuste Systeme brauchen Updates und Prüfung."], ["Welches Risiko haben personalisierte Empfehlungen?", ["Übertrieben eingesetzt, können sie manipulieren und Vertrauen kosten", "Keins, Empfehlungen passen immer", "Sie sind technisch zu ungenau"], "Nützlich, bis sie zu weit gehen."], ["Welche Tätigkeiten kann KI besonders gut übernehmen?", ["Repetitive Aufgaben und Mustererkennung in großen Datenmengen", "Aufgaben mit viel menschlicher Nähe", "Kreative Arbeit ohne Datenbasis"], "Pflege und Betreuung gelten als relativ sicher."], ["Warum kann zu frühe Automatisierung problematisch sein?", ["Hohe Investitionen und Hürden, manchmal ist das bestehende Team die bessere Lösung", "KI ist immer effizienter, es gibt kein Risiko", "Der Zeitpunkt spielt keine Rolle"], "Erst prüfen, ob es funktioniert und sich lohnt."], ["Kann eine KI in der Qualitätssicherung zu oft Alarm schlagen?", ["Ja, die Empfindlichkeit muss man zwischen Fehlalarmen und übersehenen Fehlern abwägen", "Nein, sie erkennt nur die wichtigsten Fehler", "Nein, bei Sensordaten irrt KI nie"], "Beides kostet: Stopps und Reklamationen."], ["Warum braucht die Arbeit mit Robotern Sicherheitsmechanismen?", ["Um Menschen vor starken Kräften und falschen Bewegungen zu schützen", "Damit die Produktivität nicht leidet", "Damit Roboter unabhängig von Menschen arbeiten"], "Not-Stopp, Sensoren, Alarmzeichen und Schulung."]]}, {"s": "Sicherheit", "t": "Cybersicherheit und KI", "q": [["Welche Gruppe ist besonders gut organisiert und schwer zu stoppen?", ["Ransomware-Banden mit Spezialisten für jeden Schritt", "Einzelne Hacker, die spontan handeln", "Kleine Betrüger ohne eigene Software"], "Sie arbeiten wie Unternehmen, mit vollen Kassen."], ["Warum ist Phishing trotz seiner Einfachheit erfolgreich?", ["Es wird massenhaft verschickt, und genug Menschen fallen herein", "Es ist technisch kaum abzuwehren", "Es zielt nur auf sehr wenige Personen"], "Einer von hundert reicht."], ["Was schützt am besten vor Ransomware?", ["Backups, die vom Internet getrennt sind", "Ein Ordner, der automatisch in die Cloud synchronisiert", "Die Firewall abschalten"], "Ein synchronisierter Ordner übernimmt die Verschlüsselung gleich mit."], ["Warum Updates sofort einspielen?", ["Sie schließen oft kritische Lücken, die Kriminelle sofort ausnutzen", "Sie bringen vor allem neue Funktionen", "Sie machen das System langsamer und damit sicherer"], "Angreifer scannen automatisiert nach ungepatchten Rechnern."], ["Was schützt vor einem CEO-Fraud-Anruf mit geklonter Stimme?", ["Bestätigung durch eine zweite Person und Rückruf auf bekanntem Weg", "Genau auf die Stimme achten", "Nichts, das Risiko ist gering"], "Stimmen lassen sich inzwischen leicht klonen."], ["Reichen Awareness-Trainings gegen KI-Phishing?", ["Nein, KI-Phishing kann täuschend echt sein, Technik und Prozesse müssen dazu", "Ja, gut Geschulte erkennen jede Phishing-Mail", "Ja, wenn man oft genug Test-Phishing verschickt"], "Schulung ergänzt, ersetzt aber nicht."], ["Welche Gefahr droht, wenn KI auf versteckte Anweisungen reagiert?", ["Sie führt sie aus, ohne dass Nutzende es merken", "Sie blockiert alle weiteren Aktionen", "Sie meldet die Anweisung sofort"], "Für das Modell ist versteckter Text normaler Text."], ["Warum ist vollständiger Schutz gegen Prompt Injection so schwer?", ["Sprachmodelle unterscheiden schlecht zwischen harmlosem Inhalt und Befehl", "KI-Systeme reagieren nicht auf Sprache", "Alle KI-Systeme sind standardmäßig sicher"], "Deshalb: Rechte knapp halten, Aktionen bestätigen lassen."], ["Wie entstehen schwer erkennbare KI-Viren?", ["Die KI schreibt den Code bei jeder Generation neu, die Signatur passt nicht mehr", "KI kann keinen Code verändern", "Sie greifen nur Hardware an"], "Verhaltensanalyse erkennt sie trotzdem eher, siehe Faktencheck."], ["Warum kann KI-generierter Code unsicher sein?", ["Die KI lernt auch fehlerhaften Code aus den Trainingsdaten", "Sie nutzt immer veralteten Code", "Sie versteht keine Programmiersprachen"], "Viel Code im Netz wird gepostet, weil er nicht funktioniert."], ["Wer sollte sicherheitskritischen Code mit KI schreiben?", ["Erfahrene Leute, die Fehler und Lücken im Ergebnis erkennen", "Alle, die Zugang zu einem KI-Tool haben", "Niemand darf dafür KI nutzen"], "Prüfen können ist die Voraussetzung."], ["Was könnte eine KI-Sicherheitslösung als möglichen Angriff melden?", ["Ungewöhnlich große Datenmengen, die hoch- oder heruntergeladen werden", "Regelmäßige Downloads zu festen Zeiten", "Das Öffnen von Dateien im Büroalltag"], "Abweichung vom Normalen ist das Signal."], ["Welche Gefahr droht, wenn Schulungen nur auf das Verhalten zielen?", ["Die technische Sicherheit wird vernachlässigt", "Die Beschäftigten werden übervorsichtig", "Cyberversicherungen werden überflüssig"], "Menschen machen Fehler, die Technik muss halten."], ["Welche Botschaft gehört in jede Sicherheitsschulung?", ["Es kann jedem passieren, melde dich sofort, du bekommst keinen Ärger", "Wer klickt, wird entlassen", "Ignorieren, die IT regelt das"], "Je schneller gemeldet, desto weniger Schaden."], ["Verändert KI die Bedrohung durch staatliche Hacker?", ["Ja, sie finden Schwachstellen schneller und greifen automatisierter an", "Nein, nur menschliche Expertise zählt", "Nein, Staaten nutzen keine KI"], "KI macht alle Angreifer effizienter."]]}, {"s": "KI-Verordnung", "t": "Fit für die KI-Verordnung", "q": [["Wann ist eine Konformitätsbewertung Pflicht?", ["Bei Hochrisiko-Systemen, auch bei rein interner Nutzung", "Nur ab einer bestimmten Unternehmensgröße", "Nur beim Verkauf ins Ausland"], "Auch die Inbetriebnahme für den Eigenbedarf zählt."], ["Wer ist für die Konformitätsbewertung verantwortlich?", ["Der Anbieter des Systems", "Nur die Datenschutzbeauftragten", "Jede Person, die das System nutzt"], "Betreiber haben eigene Pflichten, aber nicht diese. Der Kurs ist hier ungenau."], ["Wann braucht es eine benannte Stelle?", ["Bei bestimmten Hochrisiko-Systemen, etwa Biometrie oder KI in Medizinprodukten", "Bei jeder KI-Anwendung", "Nie, alles läuft in Eigenverantwortung"], "Für die meisten Anhang-III-Systeme reicht die interne Kontrolle."], ["Du leitest eine HR-KI kurz vor dem internen Test, ohne Einstufung und Doku. Was tust du?", ["Sofort klären, ob es Hochrisiko ist, und mit der technischen Doku starten", "Erst mal intern testen, Bewertung erst beim Livegang", "Intern besprechen, aber ohne formale Doku"], "Personal-KI ist typischerweise Hochrisiko."], ["Wann musst du ein KI-System laut KI-VO überwachen?", ["Wenn es als Hochrisiko-System Grundrechte, Gesundheit oder Sicherheit beeinträchtigen kann", "Sobald sich Kundschaft beschwert", "Nur wenn es vollautomatisch entscheidet"], "Überwachung ist eine Daueraufgabe der Betreibenden."], ["Was gehört in einen Reaktionsplan?", ["Rollenverteilung, Kommunikationsplan, Backup-Lösungen", "Marketingfreigaben und Revisionsberichte", "Nichts, KI regelt sich selbst"], "Wer entscheidet, wer informiert wird, wie es weitergeht."], ["Reicht es, einen KI-Fehler nur intern zu besprechen?", ["Nein, er muss dokumentiert werden", "Ja, wenn niemand geschädigt wurde", "Ja, Dokumentation ist freiwillig"], "Doku dient Nachvollziehbarkeit und Prüfungen."], ["Welche Methoden verbessern die Erklärbarkeit?", ["Einflussfaktoren nennen, visualisieren, Regeln verständlich machen", "Abläufe nur intern für Fachabteilungen dokumentieren", "Gar keine, KI ist eine Black Box"], "Grenzen offen benennen gehört dazu."], ["Euer System lernt aus Support-Anfragen, 1:1 als Trainingsdaten. Problematisch?", ["Ja, darin können personenbezogene Daten stecken, das braucht Prüfung oder Einwilligung", "Nein, es sind Arbeitsdaten", "Nein, solange die Daten im Haus bleiben"], "Training ist ein neuer Zweck."], ["Wann darfst du Daten aus einem alten System weiterverwenden?", ["Wenn der ursprüngliche Zweck passt oder eine neue Rechtsgrundlage vorliegt", "Wenn sie schon lange gespeichert sind", "Wenn die Betroffenen nicht mehr erreichbar sind"], "Zweckbindung nach DSGVO."], ["Kann sich ein Betreiber bei einem Vorfall ganz auf den Anbieter berufen?", ["Nein, er muss seine eigenen Pflichten nachweisen", "Ja, der Anbieter hat geliefert", "Ja, wenn der Vertrag das sagt"], "Geteilte Verantwortung."], ["Was stimmt zur Rolle von Importeuren?", ["Sie prüfen vor dem Marktstart, ob das System die Vorgaben erfüllt", "Für importierte Systeme gelten keine EU-Vorgaben", "Die Haftung liegt automatisch beim ausländischen Anbieter"], "Konformität, Doku, CE-Kennzeichen."], ["Eine Recruiting-KI benachteiligt Frauen über Schlagwörter. Wer ist verantwortlich?", ["Anbieter und Betreiber gemeinsam", "Niemand, es war ein Versehen", "Nur der Anbieter"], "Der Anbieter prüft Daten und Logik, der Betreiber testet und überwacht."], ["Was gehört nicht in eine KI-Richtlinie?", ["Preisgestaltung von KI-Lösungen", "Risikomanagement und Dokumentation", "Zuständigkeiten und Meldewege"], "Neun Kapitel: Ziel, Begriffe, Ethik, Risiko, Datenschutz, Transparenz, Rollen, Meldewege, Schulung."], ["Sollte eine KI-Richtlinie Schulungen festlegen?", ["Ja, sonst kennt sie niemand", "Nein, das ist Sache der Personalabteilung", "Nur bei Hochrisiko-KI"], "Wiederkehrend, nicht einmalig."], ["Eine Kollegin aus dem Service meldet: Seit zwei Tagen lehnt die Antrags-KI jeden Antrag ab. Technisch läuft alles. Was tust du zuerst?", ["Die Meldung aufnehmen, prüfen und absichern", "Das System sofort stoppen und eine neue Version einspielen", "Eine Fehleranalyse im Code starten"], "Erst erkennen und bestätigen, dann handeln. Sonst stoppt man womöglich wegen eines Missverständnisses."], ["Der Fehler ist bestätigt. Was jetzt?", ["Den automatischen Ablauf pausieren und die betroffenen Teams informieren", "Den Vorfall nur dokumentieren und an die Entwicklung geben", "Direkt mit der Ursachenforschung beginnen"], "Eingreifen kommt vor der Analyse: Solange das System läuft, entsteht weiter Schaden."], ["Was gehört in die Dokumentation des Vorfalls?", ["Alle Schritte, Entscheidungen und Beteiligten", "Nur das technische Problem", "Nichts, bis die Lösung da ist"], "Die Doku ist Pflicht: für Nachvollziehbarkeit, Lernen und mögliche Prüfungen."], ["Wie geht ihr bei der Nachbesserung vor?", ["Ursache analysieren, Korrektur testen, im Team freigeben", "Schnell einen Workaround bauen und wieder live gehen", "Eine neue KI kaufen"], "Gezielt, getestet und kontrolliert. Lessons Learned festhalten."]]}];
+const ROUND = 8, LIVES = 3, KEY = 'kit-gipfel-v1';
+
+let save = {stars:{}, xp:0};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.stars) save = s; } catch(e) {}
+let state = {view:'map', m:0, qs:[], i:0, lives:LIVES, right:0, combo:0, picked:null, wrong:[], gain:0, save};
+
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state.save)); } catch(e) {} };
+const starsOf = m => state.save.stars[m] || 0;
+const unlocked = m => m === 0 || starsOf(m - 1) > 0;
+const totalStars = () => Object.values(state.save.stars).reduce((a,b)=>a+b,0);
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+function hud(){
+  document.getElementById('xp').textContent = state.save.xp + ' P';
+  document.getElementById('st').textContent = totalStars() + ' / ' + MODS.length * 3 + ' ★';
+}
+
+// Stationen am Hang, von unten links bis zum Gipfel
+const PTS = [[120,416],[164,378],[120,340],[164,302],[120,264],[164,226],[120,188],[164,150]];
+function mapSvg(){
+  const next = MODS.findIndex((_,m) => unlocked(m) && !starsOf(m));
+  const path = 'M' + [[60,452],...PTS,[150,92]].map(p=>p.join(' ')).join(' L');
+  const sts = PTS.map(([x,y],m) => {
+    const s = starsOf(m), open = unlocked(m), cur = m === next;
+    const fill = s ? 'var(--mag)' : open ? 'var(--panel)' : 'var(--far)';
+    const ink = s ? '#fff' : 'var(--ink)';
+    const lx = 196;
+    return `<g class="st" ${open ? `tabindex="0" role="button" data-m="${m}" aria-label="Level ${m+1}: ${esc(MODS[m].s)}${s ? ', ' + s + ' Sterne' : ''}"` : 'aria-hidden="true"'}>
+      ${cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="24" fill="var(--mag)" opacity=".35"/>` : ''}
+      <circle class="ring" cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="var(--ink)" stroke-width="3"/>
+      <text x="${x}" y="${y+6}" text-anchor="middle" font-size="15" font-weight="900" fill="${ink}">${m+1}</text>
+      <line x1="${x+18}" y1="${y}" x2="${lx-6}" y2="${y}" stroke="var(--ink)" stroke-width="1" opacity=".35"/>
+      <text x="${lx}" y="${s ? y-2 : y+5}" font-size="14" font-weight="700" fill="var(--ink)" opacity="${open ? 1 : .55}">${esc(MODS[m].s)}</text>
+      ${s ? `<text x="${lx}" y="${y+14}" font-size="12" fill="var(--mag)">${stars(s)}</text>` : ''}
+    </g>`;
+  }).join('');
+  const summit = MODS.every((_,m)=>starsOf(m));
+  return `<svg class="map" viewBox="0 0 360 470" role="img" aria-label="Bergkarte mit ${MODS.length} Leveln">
+    <circle cx="300" cy="70" r="26" fill="var(--mag)" opacity=".85"/>
+    <path d="M0 300 L60 220 L110 260 L150 92 L210 210 L290 140 L360 200 L360 470 L0 470Z" fill="var(--far)"/>
+    <path d="M0 360 L40 320 L150 92 L250 300 L320 260 L360 300 L360 470 L0 470Z" fill="var(--mid)" opacity=".7"/>
+    <path d="M150 92 L168 132 L157 126 L150 136 L142 124 L134 130Z" fill="var(--bg)"/>
+    <path d="M0 452 L90 436 L190 450 L280 432 L360 446 L360 470 L0 470Z" fill="var(--near)"/>
+    <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <g transform="translate(150 92)"><line x1="0" y1="0" x2="0" y2="-34" stroke="var(--ink)" stroke-width="3"/><path d="M0 -34 L26 -26 L0 -18Z" fill="${summit ? 'var(--mag)' : 'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/></g>
+    ${sts}
+  </svg>`;
+}
+
+function renderMap(){
+  const next = MODS.findIndex((_,m) => unlocked(m) && !starsOf(m));
+  const all = next < 0;
+  const list = MODS.map((md,m) => {
+    const s = starsOf(m), open = unlocked(m);
+    return `<li><button class="${s ? 'done' : ''}" data-m="${m}" ${open ? '' : 'disabled'}><i>${m+1}</i><span>${esc(md.t)}<small>${md.q.length} Fragen${open ? '' : ' · gesperrt'}</small></span><span class="stars">${s ? stars(s) : ''}</span></button></li>`;
+  }).join('');
+  app.innerHTML = `<h1>${all ? 'Gipfel erreicht!' : 'Bis zum Gipfel der KI-Transformation'}</h1>
+    <p>${all ? 'Alle Level geschafft. Hol dir fehlende Sterne oder spiel die Mix-Runde.' : `Acht Level, je ${ROUND} Fragen, drei Leben. Jedes geschaffte Level öffnet das nächste.`}</p>
+    ${mapSvg()}
+    <div class="cta">${all ? '' : `<button class="btn" id="go">Level ${next+1}: ${esc(MODS[next].s)}</button>`}
+      <button class="btn ${all ? '' : 'alt'}" id="mix">Mix-Runde</button></div>
+    <ul class="list">${list}</ul>`;
+  app.querySelectorAll('[data-m]').forEach(el => {
+    const go = () => startLevel(+el.dataset.m);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  document.getElementById('go')?.addEventListener('click', () => startLevel(next));
+  document.getElementById('mix').addEventListener('click', () => startLevel(-1));
+}
+
+function startLevel(m){
+  const pool = m < 0 ? MODS.flatMap((md,k)=>md.q.map(q=>[...q,k])) : MODS[m].q.map(q=>[...q,m]);
+  const qs = shuffle(pool).slice(0, ROUND).map(q => {
+    const order = shuffle([0,1,2].slice(0, q[1].length));
+    return {q:q[0], o:order.map(i=>q[1][i]), ok:order.indexOf(0), why:q[2], m:q[3]};
+  });
+  Object.assign(state, {view:'play', m, qs, i:0, lives:LIVES, right:0, combo:0, picked:null, wrong:[], gain:0});
+  render(); focusMain();
+}
+
+function renderPlay(){
+  const q = state.qs[state.i], p = state.picked, title = state.m < 0 ? 'Mix-Runde' : 'Level ' + (state.m+1) + ' · ' + MODS[state.m].s;
+  const opts = q.o.map((o,i) => {
+    const cls = p === null ? '' : i === q.ok ? 'ok' : i === p ? 'no' : '';
+    return `<button class="opt ${cls}" data-i="${i}" ${p !== null ? 'disabled' : ''}><b>${'ABC'[i]}</b><span>${esc(o)}</span></button>`;
+  }).join('');
+  let fb = '';
+  if (p !== null) {
+    const good = p === q.ok, last = state.i === state.qs.length - 1 || state.lives === 0;
+    fb = `<div class="fb ${good ? 'g' : 'b'}" role="status"><strong>${good ? 'Richtig' : 'Nicht ganz'}${good && state.combo > 1 ? `<span class="combo">${state.combo}er-Serie</span>` : ''}</strong>${esc(q.why)}</div>
+      <button class="btn" id="nx">${last ? 'Ergebnis' : 'Weiter'}</button>`;
+  }
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl">${esc(title)}</span><span class="hearts" aria-label="${state.lives} Leben">${'♥'.repeat(state.lives)}${'♡'.repeat(LIVES-state.lives)}</span></div>
+    <div class="prog" aria-hidden="true"><i style="width:${(state.i + (p !== null ? 1 : 0)) / state.qs.length * 100}%"></i></div>
+    <p class="muted">Frage ${state.i+1} von ${state.qs.length}</p>
+    <p class="q" id="q" tabindex="-1">${esc(q.q)}</p><div class="opts">${opts}</div>${fb}</div>
+    <div class="cta"><button class="btn alt" id="out">Zur Karte</button></div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  document.getElementById('nx')?.addEventListener('click', next);
+  document.getElementById('out').onclick = () => { state.view = 'map'; render(); };
+}
+
+function answer(i){
+  const q = state.qs[state.i];
+  state.picked = i;
+  if (i === q.ok) { state.right++; state.combo++; const g = 10 + Math.min(state.combo-1, 4) * 2; state.gain += g; }
+  else { state.lives--; state.combo = 0; state.wrong.push(q); }
+  render(); document.getElementById('nx')?.focus();
+}
+
+function next(){
+  if (state.lives === 0 || state.i === state.qs.length - 1) return finish();
+  state.i++; state.picked = null; render(); focusMain();
+}
+
+function finish(){
+  const passed = state.lives > 0, miss = LIVES - state.lives;
+  const st = passed ? 3 - miss : 0;
+  state.result = {passed, st, newBest:false};
+  if (passed && state.m >= 0 && st > starsOf(state.m)) { state.save.stars[state.m] = st; state.result.newBest = true; }
+  state.save.xp += state.gain;
+  persist(); state.view = 'end'; render(); focusMain();
+}
+
+function renderEnd(){
+  const r = state.result, mix = state.m < 0;
+  const head = !r.passed ? 'Keine Leben mehr' : r.st === 3 ? 'Fehlerfrei!' : 'Geschafft!';
+  const nextM = !mix && r.passed && state.m < MODS.length - 1 ? state.m + 1 : null;
+  const rev = state.wrong.map(q => `<li><b>${esc(q.q)}</b><br>${esc(q.o[q.ok])}. <span class="muted">${esc(q.why)}</span></li>`).join('');
+  app.innerHTML = `<div class="card"><h2 tabindex="-1">${head}</h2>
+    <div class="res"><span class="big">${state.right}/${state.qs.length}</span>${r.passed && !mix ? `<span class="stars">${stars(r.st)}</span>` : ''}<span>+${state.gain} Punkte</span></div>
+    <p>${!r.passed ? 'Drei Fehler, das Level ist noch nicht geschafft. Lies die Erklärungen unten und versuch es gleich noch einmal, die Fragen werden neu gemischt.' : mix ? 'Mix-Runde beendet.' : r.newBest ? (nextM !== null ? 'Neuer Bestwert. Das nächste Level ist offen.' : 'Neuer Bestwert.') : 'Geschafft. Dein Bestwert bleibt.'}</p>
+    ${rev ? `<h2 style="font-size:20px;margin-top:14px">Zum Nachlesen</h2><ul class="rev">${rev}</ul>` : ''}
+    <div class="cta">${nextM !== null ? `<button class="btn" id="nl">Level ${nextM+1}: ${esc(MODS[nextM].s)}</button>` : ''}
+      <button class="btn ${nextM !== null ? 'alt' : ''}" id="again">${mix ? 'Neue Mix-Runde' : 'Nochmal spielen'}</button>
+      <button class="btn alt" id="map">Zur Karte</button></div></div>`;
+  document.getElementById('nl')?.addEventListener('click', () => startLevel(nextM));
+  document.getElementById('again').onclick = () => startLevel(state.m);
+  document.getElementById('map').onclick = () => { state.view = 'map'; render(); window.scrollTo(0,0); };
+}
+
+function focusMain(){ (document.getElementById('q') || app.querySelector('h1,h2'))?.focus(); }
+function render(){ hud(); if (state.view === 'play') renderPlay(); else if (state.view === 'end') renderEnd(); else renderMap(); }
+
+function start(d){ if (d && d.view && d.save) state = Object.assign(state, d); render(); }
+window.claude?.hot?.snapshot(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
