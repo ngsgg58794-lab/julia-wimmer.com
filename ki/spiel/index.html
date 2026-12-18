@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Aufstieg: KI lernen mit Karten, Fällen und Sortieraufgaben</title>
+<meta name="description" content="Lernspiel zur KI-Transformation: acht Etappen mit Karteikarten zum Selbstabfragen, Sortier- und Zuordnungsaufgaben und Fallstudien. Inhalte aus dem IHK-Lehrgang und der KI-Snack Week 2026.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F3EF,#0E0F0C);--panel:light-dark(#ffffff,#1a1c17);--ink:light-dark(#0E0F0C,#F2F3EF);
+--line:light-dark(#dcded6,#2e3129);--mag:#D6006F;--magsoft:light-dark(#fbe3ef,#3d0f25);
+--good:light-dark(#e3f3e6,#16301c);--goodink:light-dark(#165c2a,#b7f0c4);--bad:light-dark(#fde6e8,#3f1619);--badink:light-dark(#8f1720,#ffc2c6);
+--mid2:light-dark(#fff4d6,#3a300f);--midink:light-dark(#6b4c00,#ffe08a);
+--far:light-dark(#d9d7e0,#2a2533);--mid:light-dark(#b9b4c6,#3a3346);--near:light-dark(#0E0F0C,#55584F);--soft:light-dark(#55584F,#a9aca2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto;padding:14px 16px}
+header.bar b{font:900 18px/1.1 Archivo,sans-serif}
+header.bar b span{color:var(--mag)}
+.xp{font-weight:700;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:0 16px 40px}
+h1,h2{font:900 clamp(30px,7vw,44px)/1.05 Archivo,sans-serif;margin:0 0 10px}
+h2{font-size:clamp(23px,5vw,30px)}
+h3{font:900 19px/1.25 Archivo,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px}
+.muted{color:var(--soft);font-size:14px}
+.map{display:block;width:100%;height:auto;border-radius:22px;background:linear-gradient(var(--magsoft),var(--bg))}
+.map .st{cursor:pointer}
+.map .st:focus-visible circle.ring{stroke:#ffb703;stroke-width:5}
+.map text{font-family:Archivo,sans-serif}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:0;border-radius:14px;background:var(--mag);color:#fff;font:700 17px Archivo,sans-serif;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.list{display:grid;gap:8px;margin-top:18px;padding:0;list-style:none}
+.list button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:500 16px Archivo,sans-serif;text-align:left;cursor:pointer}
+.list i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:900;font-size:15px}
+.list .done i{background:var(--mag);color:#fff}
+.list small{color:var(--soft);font-size:13px;display:block}
+.stars{color:var(--mag);letter-spacing:2px;font-size:18px;white-space:nowrap}
+.card{background:var(--panel);border-radius:22px;padding:20px clamp(16px,4vw,28px) 24px;box-shadow:0 8px 26px #0001}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lvl{font-weight:900;font-size:15px}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--magsoft);color:var(--ink);font-size:12px;font-weight:700}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--mag);transition:width .3s}
+.q{font:700 clamp(19px,4.2vw,23px)/1.3 Archivo,sans-serif;margin:0 0 16px}
+.ans{border-left:4px solid var(--mag);padding:6px 0 6px 14px;margin:0 0 16px;font-size:17px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px/1.2 Archivo,sans-serif;cursor:pointer;padding:6px}
+.rate button small{display:block;font-weight:500;font-size:12px;color:var(--soft)}
+.rate .r0{border-color:var(--mag)}.rate .r2{border-color:#1f8a4c}
+.stations{display:grid;gap:10px;margin-top:14px}
+.stations button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:68px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:500 16px Archivo,sans-serif;text-align:left;cursor:pointer}
+.stations .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--magsoft);font-size:22px}
+.stations .ok .ic{background:var(--mag);color:#fff}
+.stations b{display:block}
+.stations small{color:var(--soft);font-size:13px}
+.chk{font-weight:900;color:var(--mag);white-space:nowrap}
+.pool,.order{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.pool button,.order button{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:500 16px/1.35 Archivo,sans-serif;text-align:left;cursor:pointer}
+.order button{border-style:solid;border-color:var(--mag)}
+.order b,.pool b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--mag);color:#fff;font-size:14px}
+.pool b{background:var(--line);color:var(--ink)}
+.slot{border:2px dashed var(--line);border-radius:14px;min-height:52px;display:flex;align-items:center;padding:0 14px;color:var(--soft);font-size:14px}
+.res-i{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:14px;margin-bottom:8px}
+.res-i.g{background:var(--good);color:var(--goodink)}.res-i.b{background:var(--bad);color:var(--badink)}.res-i.m{background:var(--mid2);color:var(--midink)}
+.res-i b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0002;font-size:14px}
+.res-i small{display:block;opacity:.9}
+.mi{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.mi p{margin:0 0 8px;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:42px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mi.g{border-color:#1f8a4c;background:var(--good);color:var(--goodink)}.mi.b{border-color:var(--mag);background:var(--bad);color:var(--badink)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:500 16px/1.4 Archivo,sans-serif;text-align:left;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--mag)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:14px}
+.opt[disabled]{cursor:default;opacity:.55}
+.opt.p2{opacity:1;border-color:#1f8a4c;background:var(--good);color:var(--goodink)}
+.opt.p1{opacity:1;border-color:#c99300;background:var(--mid2);color:var(--midink)}
+.opt.p0{opacity:1;border-color:var(--mag);background:var(--bad);color:var(--badink)}
+.opt .lab{display:block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.spot{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:500 16px/1.45 Archivo,sans-serif;cursor:pointer}
+.spot[aria-pressed=true]{border-color:var(--mag);background:var(--magsoft);text-decoration:line-through;text-decoration-color:var(--mag)}
+.intro{background:var(--magsoft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.big{font:900 clamp(52px,13vw,80px)/1 Archivo,sans-serif;color:var(--mag)}
+.res{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:4px 0 12px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.how div{background:var(--panel);border-radius:14px;padding:10px 12px;font-size:14px}
+.how b{display:block;font-size:20px}
+@media (max-width:520px){.how{grid-template-columns:1fr}}
+footer{max-width:760px;margin:0 auto;padding:0 16px 28px;color:var(--soft);font-size:13px}
+footer a{color:inherit}
+@media (prefers-reduced-motion:no-preference){.ans,.res-i,.fbk{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}.pulse{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <b>KI-<span>Aufstieg</span></b>
+  <span class="xp" id="hud" aria-live="polite"></span>
+</header>
+<main id="app"><p>Lädt …</p></main>
+<footer>Inhalte aus meinem <a href="../../ki-transformation/">Lernlog KI-Transformation</a> (IHK-Lehrgang) und meinen Notizen zur <a href="../">KI-Snack Week 2026</a>, in eigenen Worten. Fortschritt bleibt nur in diesem Browser.</footer>
+<script src="data.js?v=1"></script>
+<script>
+{
+const L = window.KIA, KEY = 'ki-aufstieg-v1';
+const SRC = {I:'IHK-Lehrgang', S:'KI-Snack Week'};
+const DAY = 864e5, IV = [0, 1, 3, 7, 16]; // Leitner: Tage bis zur nächsten Wiederholung je Fach
+const ST = [['cards','🃏','Karteikarten','Selbst abfragen'],['sort','↕','Sortieren','Reihenfolge finden'],['match','⇄','Zuordnen','Fälle einordnen'],['fall','◆','Fallstudie','Entscheiden']];
+
+let save = {box:{}, best:{}};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.box) save = Object.assign(save, s); } catch(e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch(e) {} };
+let S = {view:'map'};
+
+const app = document.getElementById('app');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cid = (m, i) => m + '-' + i;
+const best = (m, k) => save.best[m + k];
+const setBest = (m, k, v) => { if (!(best(m, k) >= v)) save.best[m + k] = v; persist(); };
+const cardsSeen = m => L[m].cards.every((_, i) => save.box[cid(m, i)]);
+const stDone = (m, k) => k === 'cards' ? cardsSeen(m) : best(m, k) !== undefined;
+const lvlDone = m => ST.every(([k]) => stDone(m, k));
+function lvlStars(m){
+  if (!lvlDone(m)) return 0;
+  const avg = (best(m,'sort') + best(m,'match') + best(m,'fall')) / 3;
+  return avg >= .9 ? 3 : avg >= .7 ? 2 : 1;
+}
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const due = () => { const now = Date.now(), out = []; L.forEach((l, m) => l.cards.forEach((_, i) => { const b = save.box[cid(m, i)]; if (b && b.due <= now && b.b < 5) out.push([m, i]); })); return out; };
+const known = () => Object.values(save.box).filter(b => b.b >= 3).length;
+const totalCards = L.reduce((a, l) => a + l.cards.length, 0);
+
+function hud(){ $('hud').textContent = L.reduce((a,_,m)=>a+lvlStars(m),0) + ' / ' + L.length*3 + ' ★ · ' + known() + ' / ' + totalCards + ' Karten sicher'; }
+
+// ---------- Karte ----------
+const PTS = [[120,416],[164,378],[120,340],[164,302],[120,264],[164,226],[120,188],[164,150]];
+function mapSvg(next){
+  const path = 'M' + [[60,452],...PTS,[150,92]].map(p=>p.join(' ')).join(' L');
+  const sts = PTS.map(([x,y],m) => {
+    const s = lvlStars(m), part = ST.filter(([k]) => stDone(m,k)).length, cur = m === next;
+    const fill = s ? 'var(--mag)' : part ? 'var(--magsoft)' : 'var(--panel)';
+    return `<g class="st" tabindex="0" role="button" data-m="${m}" aria-label="Etappe ${m+1}: ${esc(L[m].s)}, ${s ? s + ' Sterne' : part + ' von 4 Stationen'}">
+      ${cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="24" fill="var(--mag)" opacity=".35"/>` : ''}
+      <circle class="ring" cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="var(--ink)" stroke-width="3"/>
+      <text x="${x}" y="${y+6}" text-anchor="middle" font-size="15" font-weight="900" fill="${s ? '#fff' : 'var(--ink)'}">${m+1}</text>
+      <line x1="${x+18}" y1="${y}" x2="190" y2="${y}" stroke="var(--ink)" stroke-width="1" opacity=".35"/>
+      <text x="196" y="${y-2}" font-size="14" font-weight="700" fill="var(--ink)">${esc(L[m].s)}</text>
+      <text x="196" y="${y+14}" font-size="12" fill="var(--mag)">${s ? stars(s) : part ? part + '/4 Stationen' : ''}</text>
+    </g>`;
+  }).join('');
+  const summit = L.every((_,m)=>lvlDone(m));
+  return `<svg class="map" viewBox="0 0 360 470" role="img" aria-label="Bergkarte mit ${L.length} Etappen">
+    <circle cx="300" cy="70" r="26" fill="var(--mag)" opacity=".85"/>
+    <path d="M0 300 L60 220 L110 260 L150 92 L210 210 L290 140 L360 200 L360 470 L0 470Z" fill="var(--far)"/>
+    <path d="M0 360 L40 320 L150 92 L250 300 L320 260 L360 300 L360 470 L0 470Z" fill="var(--mid)" opacity=".7"/>
+    <path d="M150 92 L168 132 L157 126 L150 136 L142 124 L134 130Z" fill="var(--bg)"/>
+    <path d="M0 452 L90 436 L190 450 L280 432 L360 446 L360 470 L0 470Z" fill="var(--near)"/>
+    <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <g transform="translate(150 92)"><line x1="0" y1="0" x2="0" y2="-34" stroke="var(--ink)" stroke-width="3"/><path d="M0 -34 L26 -26 L0 -18Z" fill="${summit ? 'var(--mag)' : 'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/></g>
+    ${sts}
+  </svg>`;
+}
+
+function renderMap(){
+  const next = L.findIndex((_,m) => !lvlDone(m)), d = due().length, fresh = !Object.keys(save.box).length && !Object.keys(save.best).length;
+  app.innerHTML = `<h1>${next < 0 ? 'Gipfel erreicht!' : 'KI lernen, ohne zu raten'}</h1>
+    <p>${next < 0 ? 'Alle Etappen geschafft. Ab jetzt hält dich das Wiederholen fit, und schwache Sterne kannst du nachholen.' : 'Acht Etappen, jede mit vier Stationen. Kein Multiple Choice zum Durchklicken: Du formulierst Antworten selbst, bringst Abläufe in Reihenfolge, ordnest Fälle ein und triffst Entscheidungen.'}</p>
+    ${fresh ? `<div class="how"><div><b>🃏</b>Karten: erst selbst antworten, dann aufdecken und ehrlich bewerten. Was du nicht wusstest, kommt öfter.</div><div><b>↕ ⇄</b>Sortieren und Zuordnen: Abläufe, Rollen, Risikoklassen. Erst prüfen, wenn alles liegt.</div><div><b>◆</b>Fälle: Alle Optionen klingen plausibel. Es gibt stark, geht so und riskant.</div></div>` : ''}
+    <div class="cta">${next >= 0 ? `<button class="btn" id="go">Etappe ${next+1}: ${esc(L[next].s)}</button>` : ''}
+      <button class="btn ${next >= 0 ? 'alt' : ''}" id="rev" ${d ? '' : 'disabled'}>Wiederholen${d ? ` (${d} fällig)` : ': nichts fällig'}</button></div>
+    ${mapSvg(next)}
+    <ul class="list">${L.map((l,m) => { const s = lvlStars(m), part = ST.filter(([k]) => stDone(m,k)).length;
+      return `<li><button class="${s ? 'done' : ''}" data-m="${m}"><i>${m+1}</i><span>${esc(l.t)}<small>${part}/4 Stationen · ${l.cards.length} Karten</small></span><span class="stars">${s ? stars(s) : ''}</span></button></li>`; }).join('')}</ul>`;
+  app.querySelectorAll('[data-m]').forEach(el => {
+    const go = () => openLevel(+el.dataset.m);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  $('go')?.addEventListener('click', () => openLevel(next));
+  $('rev').onclick = () => startCards(-1);
+}
+
+// ---------- Etappe ----------
+function openLevel(m){ S = {view:'level', m}; render(); }
+function renderLevel(){
+  const m = S.m, l = L[m];
+  const info = k => {
+    if (k === 'cards') { const seen = l.cards.filter((_,i) => save.box[cid(m,i)]).length, sure = l.cards.filter((_,i) => (save.box[cid(m,i)]?.b || 0) >= 3).length; return seen < l.cards.length ? `${seen}/${l.cards.length} gesehen` : `${sure}/${l.cards.length} sicher`; }
+    const b = best(m,k); return b === undefined ? '' : Math.round(b*100) + ' %';
+  };
+  const sub = {cards: l.cards.length + ' Karten zum Selbstabfragen', sort: l.sort.t, match: l.match.t, fall: (l.fall.type === 'spot' ? 'Fehler finden: ' : '') + l.fall.t};
+  app.innerHTML = `<p class="muted">Etappe ${m+1} von ${L.length}</p><h2 tabindex="-1">${esc(l.t)}</h2>
+    <p>Reihenfolge ist frei. Sterne gibt es, wenn alle vier Stationen geschafft sind, je nach Ergebnis bei Sortieren, Zuordnen und Fall.</p>
+    <div class="stations">${ST.map(([k,ic,n]) => `<button data-k="${k}" class="${stDone(m,k) ? 'ok' : ''}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${n}</b><small>${esc(sub[k])}</small></span><span class="chk">${info(k)}</span></button>`).join('')}</div>
+    <div class="cta">${m < L.length-1 ? `<button class="btn alt" id="nx">Etappe ${m+2}</button>` : ''}<button class="btn alt" id="map">Zur Karte</button></div>`;
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => ({cards:() => startCards(m), sort:startSort, match:startMatch, fall:startFall})[b.dataset.k](m));
+  $('nx')?.addEventListener('click', () => openLevel(m+1));
+  $('map').onclick = toMap;
+}
+
+// ---------- Karteikarten (Leitner) ----------
+function startCards(m){
+  let list;
+  if (m < 0) list = shuffle(due()).slice(0, 20);
+  else list = shuffle(L[m].cards.map((_,i) => [m,i])).sort((a,b) => (save.box[cid(...a)]?.b || 0) - (save.box[cid(...b)]?.b || 0));
+  S = {view:'cards', m, list, i:0, open:false, tally:[0,0,0]}; render();
+}
+function renderCards(){
+  const [m,i] = S.list[S.i], c = L[m].cards[i], b = save.box[cid(m,i)];
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl">${S.m < 0 ? 'Wiederholen' : 'Etappe ' + (m+1) + ' · Karten'}</span><span class="tag">${SRC[c[2]]}</span></div>
+    <div class="prog" aria-hidden="true"><i style="width:${S.i / S.list.length * 100}%"></i></div>
+    <p class="muted">Karte ${S.i+1} von ${S.list.length}${S.m < 0 ? ' · ' + esc(L[m].s) : ''}${b ? ' · Fach ' + b.b + ' von 5' : ' · neu'}</p>
+    <p class="q" id="q" tabindex="-1">${esc(c[0])}</p>
+    ${S.open ? `<div class="ans" role="status">${esc(c[1])}</div>
+      <p class="muted">Wie gut war deine Antwort?</p>
+      <div class="rate"><button class="r0" data-r="0">Nicht gewusst<small>kommt gleich wieder</small></button><button class="r1" data-r="1">Halb<small>bald wieder</small></button><button class="r2" data-r="2">Gewusst<small>später wieder</small></button></div>`
+    : `<p class="muted">Antworte erst im Kopf oder laut. Dann aufdecken.</p><button class="btn" id="show">Antwort zeigen</button>`}
+  </div><div class="cta"><button class="btn alt" id="out">${S.m < 0 ? 'Zur Karte' : 'Zur Etappe'}</button></div>`;
+  $('show')?.addEventListener('click', () => { S.open = true; render(); app.querySelector('.rate button')?.focus(); });
+  app.querySelectorAll('[data-r]').forEach(x => x.onclick = () => rate(+x.dataset.r));
+  $('out').onclick = back;
+}
+function rate(r){
+  const [m,i] = S.list[S.i], k = cid(m,i), old = save.box[k]?.b || 0;
+  const nb = r === 2 ? Math.min(Math.max(old, 1) + 1, 5) : r === 1 ? Math.max(old, 1) : 1;
+  save.box[k] = {b:nb, due: Date.now() + IV[nb-1] * DAY};
+  S.tally[r]++;
+  if (r === 0) S.list.push([m,i]); // nicht gewusst: am Ende der Runde noch einmal
+  persist();
+  if (S.i < S.list.length - 1) { S.i++; S.open = false; render(); focusMain(); }
+  else { S.view = 'cardsEnd'; render(); focusMain(); }
+}
+function renderCardsEnd(){
+  const [n,h,g] = S.tally;
+  app.innerHTML = `<div class="card"><h2 tabindex="-1">Runde fertig</h2>
+    <div class="res"><span class="big">${g}</span><span>gewusst · ${h} halb · ${n} nicht gewusst</span></div>
+    <p>Gewusste Karten wandern ein Fach weiter und kommen erst nach ${IV.slice(1).join(', ')} Tagen wieder. Nicht gewusste starten in Fach 1. Unter „Wiederholen“ auf der Karte findest du, was fällig ist.</p>
+    <div class="cta"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="out">${S.m < 0 ? 'Zur Karte' : 'Zur Etappe'}</button></div></div>`;
+  $('again').onclick = () => startCards(S.m);
+  $('out').onclick = back;
+}
+
+// ---------- Sortieren ----------
+function startSort(m){ const it = L[m].sort.items; S = {view:'sort', m, pool: shuffle(it.map((_,i)=>i)), order:[], checked:false}; if (S.pool.every((v,i)=>v===i)) S.pool.reverse(); render(); }
+const sortLabel = (m,i) => { const s = L[m].sort, t = s.items[i]; return s.hideYears && !S.checked ? t.replace(/\s*\(\d{4}\)$/, '') : t; };
+function renderSort(){
+  const m = S.m, s = L[m].sort, n = s.items.length;
+  let body;
+  if (!S.checked) {
+    body = `<p class="muted">Tippe die Schritte in der richtigen Reihenfolge an. Nochmal tippen nimmt einen Schritt zurück.</p>
+      <ol class="order">${S.order.map((v,j) => `<li><button data-o="${j}"><b>${j+1}</b><span>${esc(sortLabel(m,v))}</span></button></li>`).join('')}${S.order.length < n ? `<li class="slot">Platz ${S.order.length+1}</li>` : ''}</ol>
+      ${S.pool.length ? `<p class="muted">Noch einzuordnen:</p><ul class="pool">${S.pool.map(v => `<li><button data-p="${v}"><b>+</b><span>${esc(sortLabel(m,v))}</span></button></li>`).join('')}</ul>` : ''}
+      <button class="btn" id="chk" ${S.order.length < n ? 'disabled' : ''}>Prüfen</button>`;
+  } else {
+    const ok = S.order.filter((v,j) => v === j).length;
+    body = `<div class="res fbk"><span class="big">${ok}/${n}</span><span>an der richtigen Stelle</span></div>
+      ${S.order.map((v,j) => `<div class="res-i ${v===j ? 'g' : 'b'}"><b>${j+1}</b><span>${esc(s.items[v])}${v===j ? '' : `<small>gehört auf Platz ${v+1}</small>`}</span></div>`).join('')}
+      <p style="margin-top:12px"><b>Richtig:</b> ${s.items.map((t,i)=>`${i+1}. ${esc(t)}`).join(' · ')}</p>
+      <p class="muted">${esc(s.why)}</p>
+      <div class="cta"><button class="btn" id="again">Nochmal mischen</button></div>`;
+  }
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl">Etappe ${m+1} · Sortieren</span></div><p class="q" id="q" tabindex="-1">${esc(s.t)}</p>${body}</div>
+    <div class="cta"><button class="btn alt" id="out">Zur Etappe</button></div>`;
+  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const v = +b.dataset.p; S.pool = S.pool.filter(x => x !== v); S.order.push(v); render(); (app.querySelector('[data-p]') || $('chk'))?.focus(); });
+  app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const j = +b.dataset.o; S.pool.push(S.order[j]); S.order.splice(j,1); render(); });
+  $('chk')?.addEventListener('click', () => { S.checked = true; setBest(m, 'sort', S.order.filter((v,j)=>v===j).length / n); render(); focusMain(); });
+  $('again')?.addEventListener('click', () => startSort(m));
+  $('out').onclick = back;
+}
+
+// ---------- Zuordnen ----------
+function startMatch(m){ S = {view:'match', m, items: shuffle(L[m].match.items.map((_,i)=>i)), pick:{}, checked:false}; render(); }
+function renderMatch(){
+  const m = S.m, x = L[m].match, n = x.items.length, done = Object.keys(S.pick).length === n;
+  const ok = S.checked ? S.items.filter(i => S.pick[i] === x.items[i][1]).length : 0;
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl">Etappe ${m+1} · Zuordnen</span><span class="muted">${Object.keys(S.pick).length}/${n}</span></div>
+    <p class="q" id="q" tabindex="-1">${esc(x.t)}</p>
+    ${S.checked ? `<div class="res fbk"><span class="big">${ok}/${n}</span><span>richtig zugeordnet</span></div>` : ''}
+    ${S.items.map(i => { const [t,c] = x.items[i], p = S.pick[i], cls = S.checked ? (p === c ? 'g' : 'b') : '';
+      return `<div class="mi ${cls}"><p>${esc(t)}</p>${S.checked ? (p === c ? `<small>✓ ${esc(x.cats[c])}</small>` : `<small>Deine Wahl: ${esc(x.cats[p])} · richtig: <b>${esc(x.cats[c])}</b></small>`)
+        : `<div class="seg" role="group" aria-label="${esc(t)}">${x.cats.map((cn,k) => `<button data-i="${i}" data-c="${k}" aria-pressed="${p === k}">${esc(cn)}</button>`).join('')}</div>`}</div>`; }).join('')}
+    ${S.checked ? `<p class="muted">${esc(x.why)}</p><div class="cta"><button class="btn" id="again">Nochmal</button></div>` : `<button class="btn" id="chk" ${done ? '' : 'disabled'}>Prüfen</button>`}
+  </div><div class="cta"><button class="btn alt" id="out">Zur Etappe</button></div>`;
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.pick[+b.dataset.i] = +b.dataset.c; const y = scrollY; render(); scrollTo(0, y); });
+  $('chk')?.addEventListener('click', () => { S.checked = true; setBest(m, 'match', S.items.filter(i => S.pick[i] === x.items[i][1]).length / n); render(); focusMain(); });
+  $('again')?.addEventListener('click', () => startMatch(m));
+  $('out').onclick = back;
+}
+
+// ---------- Fallstudie / Fehler finden ----------
+const LAB = ['Riskant','Geht so','Stark'];
+function startFall(m){
+  const f = L[m].fall;
+  if (f.type === 'spot') S = {view:'spot', m, mark:{}, checked:false};
+  else S = {view:'case', m, step:0, picked:null, pts:0, orders: f.steps.map(s => shuffle(s.o.map((_,i)=>i))), log:[]};
+  render();
+}
+function renderCase(){
+  const m = S.m, f = L[m].fall, n = f.steps.length;
+  if (S.step >= n) {
+    const pct = S.pts / (n*2);
+    app.innerHTML = `<div class="card"><h2 tabindex="-1">${esc(f.t)}: Ergebnis</h2>
+      <div class="res"><span class="big">${S.pts}/${n*2}</span><span>Punkte</span></div>
+      <p>${pct >= .9 ? 'Stark entschieden. So würdest du das auch im Job verantworten können.' : pct >= .6 ? 'Solide, mit Luft nach oben. Schau dir die Entscheidungen mit „Geht so“ noch einmal an.' : 'Hier lohnt sich eine zweite Runde. Die Erklärungen zeigen, worauf es ankommt.'}</p>
+      ${S.log.map(([q,o,p]) => `<div class="res-i ${['b','m','g'][p]}"><b>${p}</b><span>${esc(q)}<small>${esc(o)} (${LAB[p]})</small></span></div>`).join('')}
+      <div class="cta"><button class="btn" id="again">Nochmal entscheiden</button><button class="btn alt" id="out">Zur Etappe</button></div></div>`;
+    $('again').onclick = () => startFall(m); $('out').onclick = back; return;
+  }
+  const st = f.steps[S.step], ord = S.orders[S.step], p = S.picked;
+  const opts = ord.map((oi,j) => { const [t,pt] = st.o[oi], show = p !== null && (oi === p || pt === 2);
+    return `<button class="opt ${show ? 'p' + pt : ''}" data-o="${oi}" ${p !== null ? 'disabled' : ''}><b>${'ABC'[j]}</b><span>${show ? `<span class="lab">${LAB[pt]}</span>` : ''}${esc(t)}</span></button>`; }).join('');
+  let fb = '';
+  if (p !== null) { const [,pt,why] = st.o[p], bestO = st.o.find(o => o[1] === 2);
+    fb = `<div class="intro fbk" role="status" style="margin-top:14px"><b>${LAB[pt]}.</b> ${esc(why)}${pt < 2 ? `<br><b>Stärker:</b> ${esc(bestO[0])}. ${esc(bestO[2])}` : ''}</div>
+      <button class="btn" id="nx">${S.step === n-1 ? 'Ergebnis' : 'Nächste Entscheidung'}</button>`; }
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl">Etappe ${m+1} · Fall: ${esc(f.t)}</span><span class="muted">${S.step+1}/${n}</span></div>
+    ${S.step === 0 ? `<div class="intro">${esc(f.intro)}</div>` : ''}
+    <p class="q" id="q" tabindex="-1">${esc(st.q)}</p><div class="opts">${opts}</div>${fb}</div>
+    <div class="cta"><button class="btn alt" id="out">Zur Etappe</button></div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => { const oi = +b.dataset.o; S.picked = oi; S.pts += st.o[oi][1]; S.log.push([st.q, st.o[oi][0], st.o[oi][1]]); render(); $('nx')?.focus(); });
+  $('nx')?.addEventListener('click', () => { S.step++; S.picked = null; if (S.step >= n) setBest(m, 'fall', S.pts / (n*2)); render(); focusMain(); });
+  $('out').onclick = back;
+}
+function renderSpot(){
+  const m = S.m, f = L[m].fall, n = f.items.length, errs = f.items.filter(x => x[1]).length;
+  const score = () => f.items.filter((x,i) => !!S.mark[i] === !!x[1]).length;
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl">Etappe ${m+1} · Fehler finden</span><span class="muted">${Object.values(S.mark).filter(Boolean).length} markiert</span></div>
+    <p class="q" id="q" tabindex="-1">${esc(f.t)}</p><div class="intro">${esc(f.intro)}</div>
+    ${S.checked ? `<div class="res fbk"><span class="big">${score()}/${n}</span><span>Sätze richtig beurteilt</span></div>` +
+      f.items.map((x,i) => { const hit = !!S.mark[i] === !!x[1]; return `<div class="res-i ${hit ? 'g' : 'b'}"><b>${x[1] ? '✗' : '✓'}</b><span>${esc(x[0])}<small>${x[1] ? 'Fehler' : 'In Ordnung'}${hit ? '' : S.mark[i] ? ', du hattest ihn markiert' : ', von dir übersehen'}. ${esc(x[2])}</small></span></div>`; }).join('') +
+      `<div class="cta"><button class="btn" id="again">Nochmal</button></div>`
+    : f.items.map((x,i) => `<button class="spot" data-i="${i}" aria-pressed="${!!S.mark[i]}">${esc(x[0])}</button>`).join('') +
+      `<p class="muted">Wie viele Fehler es sind, verrate ich nicht. Markiere, was du nicht stehen lassen würdest.</p><button class="btn" id="chk">Prüfen</button>`}
+  </div><div class="cta"><button class="btn alt" id="out">Zur Etappe</button></div>`;
+  app.querySelectorAll('.spot').forEach(b => b.onclick = () => { const i = +b.dataset.i; S.mark[i] = !S.mark[i]; const y = scrollY; render(); scrollTo(0, y); });
+  $('chk')?.addEventListener('click', () => { S.checked = true; setBest(m, 'fall', score() / n); render(); focusMain(); });
+  $('again')?.addEventListener('click', () => startFall(m));
+  $('out').onclick = back;
+}
+
+// ---------- Rahmen ----------
+function back(){ if (S.m >= 0 && S.view !== 'map') openLevel(S.m); else toMap(); }
+function toMap(){ S = {view:'map'}; render(); scrollTo(0,0); }
+function focusMain(){ (document.getElementById('q') || app.querySelector('h1,h2'))?.focus({preventScroll:false}); }
+function render(){ hud(); ({map:renderMap, level:renderLevel, cards:renderCards, cardsEnd:renderCardsEnd, sort:renderSort, match:renderMatch, case:renderCase, spot:renderSpot})[S.view](); }
+render();
+}
+</script>
+</body>
+</html>
